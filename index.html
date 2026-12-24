@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vale a Pena? — Buscador de Ofertas Shopee e Amazon</title>
+  <meta name="description" content="Buscador de ofertas selecionadas da Shopee e da Amazon. Compare descontos, cupons e encontre promoções verificadas no Vale a Pena?." />
+  <meta property="og:title" content="Vale a Pena? — Buscador de Ofertas" />
+  <meta property="og:description" content="Ofertas selecionadas da Shopee e da Amazon em um só lugar." />
+  <meta property="og:image" content="assets/logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #09101d;
+      --bg-deep: #060b14;
+      --bg-surface: #0f172a;
+      --bg-card: #121c30;
+      --bg-input: #0e1628;
+      --border-subtle: #1e2c48;
+      --border-orange: #f97316;
+      --orange: #ff7a00;
+      --orange-bright: #ff9429;
+      --orange-deep: #e85d04;
+      --amber: #fbbf24;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --green-dark: #059669;
+      --red-badge: #ea580c;
+      --amazon-blue: #2563eb;
+      --shopee-orange: #ee4d2d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-orange: 0 0 22px rgba(255, 122, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-main);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ---------- HEADER ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 16, 29, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 0 12px rgba(255, 122, 0, 0.35), 0 0 0 1.5px rgba(34, 211, 238, 0.35);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      line-height: 1.05;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .nav-links button,
+    .nav-links a {
+      padding: 6px 2px;
+      position: relative;
+      transition: color 0.18s;
+      white-space: nowrap;
+    }
+
+    .nav-links button:hover,
+    .nav-links a:hover,
+    .nav-links .active {
+      color: #fff;
+    }
+
+    .nav-links .active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--orange);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      border: 1px solid transparent;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .btn-ig {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--orange-bright), var(--orange-deep));
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(255, 122, 0, 0.35);
+      transition: transform 0.15s, filter 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-ig:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .menu-toggle {
+      display: none;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+    }
+
+    /* ---------- MOBILE MENU ---------- */
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 20px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu button,
+    .mobile-menu a {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .mobile-menu button:hover,
+    .mobile-menu a:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      padding: 58px 20px 54px;
+      text-align: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 46% 65% at 10% 72%, rgba(255, 122, 0, 0.27) 0%, rgba(255, 122, 0, 0.05) 55%, transparent 80%),
+        radial-gradient(ellipse 42% 60% at 92% 65%, rgba(255, 122, 0, 0.24) 0%, rgba(255, 122, 0, 0.04) 55%, transparent 80%),
+        radial-gradient(ellipse 50% 45% at 50% 0%, rgba(34, 211, 238, 0.08) 0%, transparent 70%),
+        linear-gradient(180deg, #0b1426 0%, #09101d 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hero-decor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(90deg, #ff9d2e 0%, #ff6a00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.92rem, 1.8vw, 1.06rem);
+      color: var(--text-soft);
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-stores {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .store-dot {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .store-dot.shopee { background: var(--shopee-orange); }
+    .store-dot.amazon { background: var(--amazon-blue); }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto 16px;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(11, 19, 36, 0.92);
+      border: 1.6px solid rgba(255, 122, 0, 0.72);
+      border-radius: var(--radius-md);
+      padding: 0 14px;
+      box-shadow: 0 0 20px rgba(255, 122, 0, 0.14);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input-wrap:focus-within {
+      border-color: var(--orange-bright);
+      box-shadow: 0 0 28px rgba(255, 122, 0, 0.28);
+    }
+
+    .search-input-wrap svg {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 14px 4px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+
+    .search-input-wrap input::placeholder {
+      color: #7c8ea8;
+    }
+
+    .btn-clear-search {
+      display: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      padding: 4px;
+    }
+
+    .btn-clear-search.visible {
+      display: block;
+    }
+
+    .btn-search {
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--orange-bright), var(--orange-deep));
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 6px 22px rgba(255, 106, 0, 0.42);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-search:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+
+    .popular-searches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .popular-chip {
+      color: var(--text-soft);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .popular-chip:hover {
+      background: rgba(255, 122, 0, 0.16);
+      color: #fff;
+    }
+
+    /* ---------- CATEGORY BAR ---------- */
+    .category-bar-wrap {
+      background: rgba(11, 18, 33, 0.85);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+    }
+
+    .category-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .cat-pill:hover {
+      border-color: rgba(255, 122, 0, 0.55);
+      color: #fff;
+    }
+
+    .cat-pill.active {
+      background: rgba(255, 122, 0, 0.18);
+      border-color: var(--orange);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 122, 0, 0.22);
+    }
+
+    /* ---------- MAIN LAYOUT ---------- */
+    .main-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 26px 20px 60px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: sticky;
+      top: 82px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-header h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .btn-reset-filters {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--orange-bright);
+    }
+
+    .btn-reset-filters:hover {
+      text-decoration: underline;
+    }
+
+    .filter-group {
+      margin-bottom: 18px;
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .filter-check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .filter-check:hover { color: #fff; }
+
+    .filter-check input[type="checkbox"] {
+      accent-color: var(--orange);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .discount-pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .disc-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.16s;
+    }
+
+    .disc-btn:hover {
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .disc-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .mobile-filter-close {
+      display: none;
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 190;
+    }
+
+    /* ---------- OFFERS SECTION ---------- */
+    .offers-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .offers-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .offers-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .offers-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .btn-mobile-filters {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .sort-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sort-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.16s;
+    }
+
+    .sort-btn:hover { color: #fff; border-color: rgba(255, 122, 0, 0.45); }
+
+    .sort-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-strip strong { color: var(--text-soft); }
+
+    .status-strip.demo {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
+    }
+
+
+    /* ---------- PRODUCT GRID ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.6px solid rgba(249, 115, 22, 0.78);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--orange-bright);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), var(--shadow-orange);
+    }
+
+    .card-media {
+      position: relative;
+      background: #ffffff;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .card-media img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.25s;
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.04);
+    }
+
+    .fallback-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #334155;
+    }
+
+    .fallback-icon-wrap svg {
+      width: 68px;
+      height: 68px;
+      stroke: #1e293b;
+      opacity: 0.85;
+    }
+
+    .fallback-icon-wrap span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+
+    .store-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .store-badge.amazon { background: var(--amazon-blue); }
+    .store-badge.shopee { background: var(--shopee-orange); }
+    .store-badge.other { background: #475569; }
+
+    .fav-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s;
+    }
+
+    .fav-btn:hover { background: rgba(239, 68, 68, 0.14); color: #ef4444; }
+    .fav-btn.active { background: #fee2e2; color: #ef4444; }
+
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+      background: linear-gradient(180deg, #10192b 0%, #0d1525 100%);
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-off {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-selo {
+      background: var(--green-dark);
+      color: #ecfdf5;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.64em;
+      cursor: pointer;
+    }
+
+    .card-title:hover { color: var(--orange-bright); }
+
+    .price-block {
+      margin-top: auto;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .price-old {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .price-now {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--amber);
+      letter-spacing: -0.02em;
+    }
+
+    .price-pay {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .verify-line {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .coupon-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+      color: #67e8f9;
+      font-size: 0.73rem;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--orange-bright), var(--orange-deep));
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: filter 0.15s, transform 0.15s;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .card-time {
+      font-size: 0.7rem;
+      color: #64748b;
+      text-align: left;
+    }
+
+    /* ---------- EMPTY STATE ---------- */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: #fff;
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .empty-state button {
+      margin-top: 16px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border-subtle);
+      padding: 40px 20px 28px;
+    }
+
+    .footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+      max-width: 380px;
+    }
+
+    .footer-col h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-col a:hover,
+    .footer-col button:hover {
+      color: var(--orange-bright);
+    }
+
+    .footer-disclosure {
+      margin-top: 20px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    .footer-bottom {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .footer-ceos {
+      color: var(--text-soft);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- MODALS ---------- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(3, 7, 15, 0.78);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 122, 0, 0.45);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      padding: 22px;
+      position: relative;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-head h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      color: #fff;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover { background: rgba(255, 122, 0, 0.25); }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .detail-img-box {
+      background: #fff;
+      border-radius: var(--radius-md);
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .detail-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+
+    .list-item-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 400;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: #0f172a;
+      border: 1px solid var(--orange);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 1060px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+    }
+
+    @media (max-width: 900px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .btn-mobile-filters {
+        display: inline-flex;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -300px;
+        bottom: 0;
+        width: 280px;
+        z-index: 200;
+        border-radius: 0;
+        overflow-y: auto;
+        transition: left 0.25s ease;
+      }
+      .sidebar.open { left: 0; }
+      .sidebar-backdrop.open { display: block; }
+      .mobile-filter-close { display: block; }
+      .footer-top { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-actions .btn-ig span.ig-label-long { display: none; }
+      .search-box { flex-direction: column; }
+      .search-input-wrap, .btn-search { width: 100%; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+      .card-media { height: 150px; padding: 12px; }
+      .price-now { font-size: 1.08rem; }
+      .card-title { font-size: 0.83rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#inicio" class="brand" id="brandHome">
+        <img src="assets/logo.png" alt="Logo Vale a Pena?" class="brand-logo" />
+        <div class="brand-text">
+          <strong>Vale a Pena?</strong>
+          <span>Buscador de Ofertas</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button type="button" class="active" data-nav="inicio">Início</button>
+        <button type="button" data-nav="quentes">Ofertas Quentes</button>
+        <button type="button" data-nav="cupons">Cupons</button>
+        <button type="button" data-nav="categorias">Categorias</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-ghost" id="btnOpenFavs" aria-label="Favoritos">
+          <span>Favoritos</span>
+          <span class="badge-count" id="favCount">0</span>
+        </button>
+        <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" class="btn-ig">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="ig-label-long">Instagram</span>
+          <span>@_vale.a.pena_</span>
+        </a>
+        <button type="button" class="menu-toggle" id="btnMenuToggle" aria-label="Abrir menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <button type="button" data-nav="inicio">Início</button>
+      <button type="button" data-nav="quentes">Ofertas Quentes</button>
+      <button type="button" data-nav="cupons">Cupons de Desconto</button>
+      <button type="button" data-nav="categorias">Categorias</button>
+      <a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer" style="color: #ff9429; font-weight: 700;">Seguir @_vale.a.pena_ no Instagram →</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <svg class="hero-decor" viewBox="0 0 1400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-40,260 C140,190 210,120 340,160" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="6 8" fill="none" />
+      <path d="M1080,290 C1180,190 1250,120 1420,90" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="6 8" fill="none" />
+      <path d="M980,70 C1120,20 1250,140 1420,170" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="5 9" fill="none" />
+      <g transform="translate(215,126) rotate(22)" fill="#cbd5e1">
+        <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z" transform="scale(0.8)"/>
+      </g>
+      <g transform="translate(1150,210) rotate(-35)" fill="#cbd5e1">
+        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="scale(0.95)"/>
+      </g>
+    </svg>
+
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="accent">Vale a Pena?</span> A gente busca as<br />melhores ofertas pra você!
+      </h1>
+      <p class="hero-subtitle">
+        Curadoria e busca rápida nas lojas que você mais compra no Brasil:
+        <span class="hero-stores">
+          <span class="store-dot shopee">Shopee</span>
+          <span class="store-dot amazon">Amazon</span>
+        </span>
+      </p>
+
+      <form class="search-box" id="searchForm">
+        <div class="search-input-wrap">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="O que você está procurando hoje? Ex: Air Fryer, Fone, PS5, Smart TV..." autocomplete="off" />
+          <button type="button" class="btn-clear-search" id="btnClearSearch" aria-label="Limpar busca">×</button>
+        </div>
+        <button type="submit" class="btn-search">BUSCAR OFERTAS →</button>
+      </form>
+
+      <div class="popular-searches">
+        <span>Buscas populares:</span>
+        <button type="button" class="popular-chip" data-quick="Air Fryer">Air Fryer</button>
+        <span>|</span>
+        <button type="button" class="popular-chip" data-quick="Fone Bluetooth">Fone Bluetooth</button>
+        <span>|</span>
+        <button type="button" class="popular-chip" data-quick="PlayStation 5">PlayStation 5</button>
+        <span>|</span>
+        <button type="button" class="popular-chip" data-quick="Smart TV">Smart TV</button>
+        <span>|</span>
+        <button type="button" class="popular-chip" data-quick="Notebook">Notebook</button>
+        <span>|</span>
+        <button type="button" class="popular-chip" data-quick="Tênis">Tênis</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORY BAR -->
+  <div class="category-bar-wrap" id="categorias">
+    <div class="category-bar" id="categoryBar"></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <main class="main-container">
+    <!-- SIDEBAR FILTERS -->
+    <aside class="sidebar" id="filterSidebar" aria-label="Filtros avançados">
+      <div class="sidebar-header">
+        <h2>Filtros Avançados</h2>
+        <button type="button" class="btn-reset-filters" id="btnResetFilters">Limpar</button>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-title">Lojas</div>
+        <div id="storeFilters"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-title">Desconto Mínimo</div>
+        <div class="discount-pills" id="discountFilters">
+          <button type="button" class="disc-btn" data-disc="20">20%+</button>
+          <button type="button" class="disc-btn" data-disc="40">40%+</button>
+          <button type="button" class="disc-btn" data-disc="60">60%+</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-title">Faixas de Preço</div>
+        <label class="filter-check"><input type="checkbox" name="priceRange" value="0-150" /> Até R$ 150</label>
+        <label class="filter-check"><input type="checkbox" name="priceRange" value="150-500" /> R$ 150 - R$ 500</label>
+        <label class="filter-check"><input type="checkbox" name="priceRange" value="500-1500" /> R$ 500 - R$ 1.500</label>
+        <label class="filter-check"><input type="checkbox" name="priceRange" value="1500-999999" /> Acima de R$ 1.500</label>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-title">Avaliação / Vale a Pena</div>
+        <label class="filter-check"><input type="checkbox" name="tagFilter" value="quente" /> Super Desconto / Quente</label>
+        <label class="filter-check"><input type="checkbox" name="tagFilter" value="cupom" /> Com Cupom</label>
+        <label class="filter-check"><input type="checkbox" name="tagFilter" value="vale_muito" /> Selo Vale Muito</label>
+      </div>
+
+      <button type="button" class="mobile-filter-close" id="btnCloseSidebar">Ver Resultados</button>
+    </aside>
+
+    <!-- OFFERS AREA -->
+    <section aria-label="Ofertas do dia">
+      <div class="offers-header">
+        <div class="offers-title-wrap">
+          <button type="button" class="btn-mobile-filters" id="btnOpenSidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            Filtros
+          </button>
+          <h2 class="offers-title">Ofertas Verificadas do Dia</h2>
+          <span class="offers-count" id="offersCount">0 ofertas</span>
+        </div>
+
+        <div class="sort-tabs" id="sortTabs">
+          <button type="button" class="sort-btn active" data-sort="quentes">Mais Quentes</button>
+          <button type="button" class="sort-btn" data-sort="menor_preco">Menor Preço</button>
+          <button type="button" class="sort-btn" data-sort="maior_desconto">Maior Desconto</button>
+          <button type="button" class="sort-btn" data-sort="recentes">Mais Recentes</button>
+        </div>
+      </div>
+
+      <div class="status-strip" id="statusStrip">
+        <span id="statusText">Carregando ofertas...</span>
+        <span id="statusMeta">Shopee &amp; Amazon</span>
+      </div>
+
+      <div class="grid" id="offersGrid"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand">
+            <img src="assets/logo.png" alt="Logo Vale a Pena?" class="brand-logo" />
+            <div class="brand-text">
+              <strong>Vale a Pena?</strong>
+              <span>Buscador de Ofertas</span>
+            </div>
+          </div>
+          <p>
+            Acompanhe promoções selecionadas da Shopee e da Amazon em um só lugar.
+            Siga também nosso perfil oficial no Instagram para receber achados em primeira mão.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navegação</h4>
+          <ul>
+            <li><button type="button" data-nav="inicio">Início</button></li>
+            <li><button type="button" data-nav="quentes">Ofertas Quentes</button></li>
+            <li><button type="button" data-nav="cupons">Cupons Ativos</button></li>
+            <li><button type="button" data-nav="categorias">Categorias</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Comunidade &amp; Transparência</h4>
+          <ul>
+            <li><a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer">Instagram @_vale.a.pena_</a></li>
+            <li><button type="button" id="btnOpenTransparency">Termos &amp; Afiliados</button></li>
+            <li><button type="button" id="btnOpenPrivacy">Política de Privacidade</button></li>
+            <li><a href="https://www.instagram.com/_vale.a.pena_/" target="_blank" rel="noopener noreferrer">Contato / Parcerias</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-disclosure">
+        <strong>Aviso de Transparência:</strong> O <strong>Vale a Pena?</strong> participa dos Programas de Afiliados da <strong>Shopee</strong> e da <strong>Amazon</strong>.
+        Como Associado da Amazon, ganhamos com compras qualificadas. Os links exibidos neste site podem gerar comissões sem nenhum custo adicional para você.
+        Os preços, estoques e cupons exibidos podem sofrer alterações a qualquer momento diretamente nas lojas parceiras.
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Vale a Pena? — Todos os direitos reservados.</span>
+        <span class="footer-ceos">CEOS: Leonardo Schneider Tomaz, Leandro Tomaz</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL OVERLAY -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Detalhes</h3>
+        <button type="button" class="modal-close" id="btnModalClose" aria-label="Fechar modal">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const IG_URL = 'https://www.instagram.com/_vale.a.pena_/';
+
+      // Fallback usado apenas se o HTML for aberto direto via file:// no PC (fora do GitHub Pages)
+      const FALLBACK_DATA = {
+        meta: {
+          atualizado_em: '2026-12-24T13:45:00-03:00',
+          modo: 'demonstracao',
+          lojas_ativas: ['Shopee', 'Amazon']
+        },
+        cupons: [
+          {
+            loja: 'Shopee',
+            codigo: 'NO-APP',
+            titulo: 'Central de Cupons e Frete Grátis da Shopee',
+            descricao: 'Resgate cupons diários diretamente no app/site oficial da Shopee.',
+            link: 'https://shopee.com.br/m/cupom-de-desconto',
+            destaque: 'ATUALIZADO'
+          },
+          {
+            loja: 'Amazon',
+            codigo: 'DEALS-BR',
+            titulo: 'Ofertas do Dia e cupons de página na Amazon',
+            descricao: 'Confira ofertas relâmpago e cupons aplicáveis direto na página do produto.',
+            link: 'https://www.amazon.com.br/deals',
+            destaque: 'OFERTAS DO DIA'
+          }
+        ],
+        ofertas: [
+          {
+            id: 'demo-amz-1',
+            titulo: 'Fritadeira Elétrica Air Fryer 4L a 5L — Confira os melhores modelos',
+            loja: 'Amazon',
+            categoria: 'Casa & Cozinha',
+            preco_de: 449.90,
+            preco_por: 269.90,
+            desconto: 40,
+            pagamento: 'Consulte parcelamento sem juros na loja',
+            selo: 'VALE MUITO',
+            nota_verificacao: 'Faixa de referência • confira valor atual',
+            cupom: '',
+            imagem: '',
+            icone: 'airfryer',
+            link: 'https://www.amazon.com.br/s?k=air+fryer+4l',
+            atualizado_em: '2026-12-24T13:30:00-03:00',
+            quente: true,
+            demo: true
+          },
+          {
+            id: 'demo-shp-1',
+            titulo: 'Fone de Ouvido Bluetooth TWS com Cancelamento de Ruído',
+            loja: 'Shopee',
+            categoria: 'Eletrônicos',
+            preco_de: 229.90,
+            preco_por: 119.90,
+            desconto: 48,
+            pagamento: 'À vista ou parcelado no app Shopee',
+            selo: 'SUPER OFERTA',
+            nota_verificacao: 'Faixa de referência • confira cupom de frete',
+            cupom: '',
+            imagem: '',
+            icone: 'headphone',
+            link: 'https://shopee.com.br/search?keyword=fone%20bluetooth',
+            atualizado_em: '2026-12-24T13:20:00-03:00',
+            quente: true,
+            demo: true
+          },
+          {
+            id: 'demo-amz-2',
+            titulo: 'Console PlayStation 5 Slim 1TB — Comparativo de ofertas',
+            loja: 'Amazon',
+            categoria: 'Games & Consoles',
+            preco_de: 4499.00,
+            preco_por: 3499.00,
+            desconto: 22,
+            pagamento: 'Consulte condições de parcelamento',
+            selo: 'VALE A PENA',
+            nota_verificacao: 'Faixa de referência • verifique estoque e vendedor',
+            cupom: '',
+            imagem: '',
+            icone: 'console',
+            link: 'https://www.amazon.com.br/s?k=playstation+5+slim',
+            atualizado_em: '2026-12-24T13:15:00-03:00',
+            quente: true,
+            demo: true
+          },
+          {
+            id: 'demo-amz-3',
+            titulo: 'Smart TV 55" 4K UHD — Modelos mais buscados em destaque',
+            loja: 'Amazon',
+            categoria: 'Eletrônicos',
+            preco_de: 3299.00,
+            preco_por: 2299.00,
+            desconto: 30,
+            pagamento: 'Consulte frete e parcelamento no cartão',
+            selo: 'VALE A PENA',
+            nota_verificacao: 'Faixa de referência • verifique voltagem e garantia',
+            cupom: '',
+            imagem: '',
+            icone: 'tv',
+            link: 'https://www.amazon.com.br/s?k=smart+tv+55+4k',
+            atualizado_em: '2026-12-24T13:10:00-03:00',
+            quente: true,
+            demo: true
+          },
+          {
+            id: 'demo-shp-2',
+            titulo: 'Smartphone 128GB / 256GB — Lojas oficiais e nacionais',
+            loja: 'Shopee',
+            categoria: 'Smartphones',
+            preco_de: 1899.00,
+            preco_por: 1299.00,
+            desconto: 32,
+            pagamento: 'Priorize vendedores oficiais',
+            selo: 'VALE MUITO',
+            nota_verificacao: 'Faixa de referência • confira nota do vendedor',
+            cupom: '',
+            imagem: '',
+            icone: 'phone',
+            link: 'https://shopee.com.br/search?keyword=smartphone%20128gb',
+            atualizado_em: '2026-12-24T12:55:00-03:00',
+            quente: true,
+            demo: true
+          },
+          {
+            id: 'demo-amz-4',
+            titulo: 'Notebook para Estudo e Trabalho — SSD 512GB / 8GB+ RAM',
+            loja: 'Amazon',
+            categoria: 'Notebooks',
+            preco_de: 3499.00,
+            preco_por: 2499.00,
+            desconto: 29,
+            pagamento: 'Consulte parcelamento sem juros',
+            selo: 'BARATO',
+            nota_verificacao: 'Faixa de referência • compare memória e tela',
+            cupom: '',
+            imagem: '',
+            icone: 'laptop',
+            link: 'https://www.amazon.com.br/s?k=notebook+ssd+512gb',
+            atualizado_em: '2026-12-24T12:40:00-03:00',
+            quente: false,
+            demo: true
+          },
+          {
+            id: 'demo-shp-3',
+            titulo: 'Tênis de Corrida e Caminhada Masculino e Feminino',
+            loja: 'Shopee',
+            categoria: 'Moda & Calçados',
+            preco_de: 299.90,
+            preco_por: 149.90,
+            desconto: 50,
+            pagamento: 'Confira cupons de frete grátis',
+            selo: 'SUPER OFERTA',
+            nota_verificacao: 'Faixa de referência • confira tabela de tamanhos',
+            cupom: '',
+            imagem: '',
+            icone: 'shoe',
+            link: 'https://shopee.com.br/search?keyword=tenis%20corrida',
+            atualizado_em: '2026-12-24T12:25:00-03:00',
+            quente: true,
+            demo: true
+          },
+          {
+            id: 'demo-shp-4',
+            titulo: 'Cafeteira Elétrica Programável — Ofertas em destaque',
+            loja: 'Shopee',
+            categoria: 'Casa & Cozinha',
+            preco_de: 219.90,
+            preco_por: 129.90,
+            desconto: 41,
+            pagamento: 'Consulte voltagem 127V / 220V',
+            selo: 'BARATO',
+            nota_verificacao: 'Faixa de referência • confira avaliações reais',
+            cupom: '',
+            imagem: '',
+            icone: 'coffee',
+            link: 'https://shopee.com.br/search?keyword=cafeteira%20eletrica',
+            atualizado_em: '2026-12-24T12:10:00-03:00',
+            quente: false,
+            demo: true
+          }
+        ]
+      };
+
+      const CATEGORIES = [
+        { id: 'Todas', label: 'Todas' },
+        { id: 'Smartphones', label: 'Smartphones' },
+        { id: 'Notebooks', label: 'Notebooks' },
+        { id: 'Eletrônicos', label: 'Eletrônicos' },
+        { id: 'Casa & Cozinha', label: 'Casa & Cozinha' },
+        { id: 'Games & Consoles', label: 'Games & Consoles' },
+        { id: 'Moda & Calçados', label: 'Moda & Calçados' }
+      ];
+
+      const state = {
+        data: FALLBACK_DATA,
+        search: '',
+        category: 'Todas',
+        stores: new Set(),
+        minDiscount: 0,
+        priceRanges: new Set(),
+        tags: new Set(),
+        sort: 'quentes',
+        favorites: new Set(JSON.parse(localStorage.getItem('vap_favorites') || '[]'))
+      };
+
+      const els = {
+        categoryBar: document.getElementById('categoryBar'),
+        storeFilters: document.getElementById('storeFilters'),
+        offersGrid: document.getElementById('offersGrid'),
+        offersCount: document.getElementById('offersCount'),
+        statusStrip: document.getElementById('statusStrip'),
+        statusText: document.getElementById('statusText'),
+        statusMeta: document.getElementById('statusMeta'),
+        favCount: document.getElementById('favCount'),
+        searchInput: document.getElementById('searchInput'),
+        btnClearSearch: document.getElementById('btnClearSearch'),
+        modalOverlay: document.getElementById('modalOverlay'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalBody: document.getElementById('modalBody'),
+        toast: document.getElementById('toast'),
+        sidebar: document.getElementById('filterSidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        mobileMenu: document.getElementById('mobileMenu')
+      };
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        const s = String(url || '').trim();
+        return /^https?:\/\//i.test(s) ? s : '#';
+      }
+
+      function formatBRL(v) {
+        const n = Number(v || 0);
+        return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatDateBR(iso) {
+        if (!iso) return 'hoje';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return 'hoje';
+        return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function relativeTime(iso) {
+        if (!iso) return 'Atualizado recentemente';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return 'Atualizado recentemente';
+        const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+        if (diffMin < 1) return 'Atualizado agora';
+        if (diffMin < 60) return `Atualizado há ${diffMin} min`;
+        const diffH = Math.floor(diffMin / 60);
+        if (diffH < 24) return `Atualizado há ${diffH}h`;
+        return `Atualizado em ${d.toLocaleDateString('pt-BR')}`;
+      }
+
+      function storeClass(loja) {
+        const l = String(loja || '').toLowerCase();
+        if (l.includes('amazon')) return 'amazon';
+        if (l.includes('shopee')) return 'shopee';
+        return 'other';
+      }
+
+      function iconSvg(kind) {
+        const map = {
+          phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/>',
+          laptop: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+          tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
+          console: '<rect x="4" y="3" width="16" height="18" rx="3"/><line x1="9" y1="7" x2="9" y2="13"/><circle cx="15" cy="14" r="2"/>',
+          headphone: '<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="2" y="13" width="4" height="7" rx="1.5"/><rect x="18" y="13" width="4" height="7" rx="1.5"/>',
+          airfryer: '<rect x="5" y="3" width="14" height="18" rx="3"/><line x1="5" y1="10" x2="19" y2="10"/><line x1="10" y1="14" x2="14" y2="14"/>',
+          coffee: '<path d="M4 5h12v11a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5z"/><path d="M16 8h2a3 3 0 0 1 0 6h-2"/>',
+          shoe: '<path d="M3 16c0-2 2-3 4-4l3-4 4 5c2 1 4 1 6 2 1 .5 1 2 1 3H3z"/>'
+        };
+        const path = map[kind] || '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>';
+        return `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+      }
+
+      function inferIcon(item) {
+        if (item.icone && item.icone !== 'tag') return item.icone;
+        const t = `${item.titulo} ${item.categoria}`.toLowerCase();
+        if (t.includes('air fryer') || t.includes('fritadeira')) return 'airfryer';
+        if (t.includes('fone') || t.includes('headset') || t.includes('tws')) return 'headphone';
+        if (t.includes('ps5') || t.includes('playstation') || t.includes('console')) return 'console';
+        if (t.includes('tv')) return 'tv';
+        if (t.includes('notebook') || t.includes('laptop')) return 'laptop';
+        if (t.includes('smartphone') || t.includes('iphone') || t.includes('celular')) return 'phone';
+        if (t.includes('tênis') || t.includes('tenis')) return 'shoe';
+        if (t.includes('cafeteira')) return 'coffee';
+        return 'tag';
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2600);
+      }
+
+      function saveFavorites() {
+        localStorage.setItem('vap_favorites', JSON.stringify([...state.favorites]));
+        els.favCount.textContent = String(state.favorites.size);
+      }
+
+
+      function renderCategories() {
+        els.categoryBar.innerHTML = CATEGORIES.map(c =>
+          `<button type="button" class="cat-pill ${state.category === c.id ? 'active' : ''}" data-cat="${esc(c.id)}">${esc(c.label)}</button>`
+        ).join('');
+        els.categoryBar.querySelectorAll('.cat-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.category = btn.dataset.cat;
+            renderCategories();
+            renderOffers();
+          });
+        });
+      }
+
+      function renderStoreFilters() {
+        const found = new Set(['Shopee', 'Amazon']);
+        (state.data.ofertas || []).forEach(o => { if (o.loja) found.add(o.loja); });
+        els.storeFilters.innerHTML = [...found].map(store => {
+          const checked = state.stores.has(store) ? 'checked' : '';
+          return `<label class="filter-check"><input type="checkbox" name="storeFilter" value="${esc(store)}" ${checked} /> ${esc(store)}</label>`;
+        }).join('');
+        els.storeFilters.querySelectorAll('input[name="storeFilter"]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            if (chk.checked) state.stores.add(chk.value);
+            else state.stores.delete(chk.value);
+            renderOffers();
+          });
+        });
+      }
+
+      function renderStatus() {
+        const meta = state.data.meta || {};
+        const stores = (meta.lojas_ativas && meta.lojas_ativas.length) ? meta.lojas_ativas.join(' & ') : 'Shopee & Amazon';
+        const isDemo = meta.modo === 'demonstracao';
+        els.statusStrip.classList.toggle('demo', isDemo);
+        if (isDemo) {
+          els.statusText.innerHTML = '<strong>Modo de ativação:</strong> exibindo seleção inicial com links de busca reais da Shopee e Amazon. Adicione links de afiliado em <code>data/manual_ofertas.json</code> ou configure as APIs nos Secrets.';
+          els.statusMeta.textContent = stores;
+        } else {
+          els.statusText.innerHTML = `<strong>Atualizado em:</strong> ${esc(formatDateBR(meta.atualizado_em))}`;
+          els.statusMeta.textContent = `Lojas ativas: ${stores}`;
+        }
+      }
+
+      function getFilteredOffers() {
+        const q = state.search.trim().toLowerCase();
+        const list = (state.data.ofertas || []).filter(o => {
+          if (state.category !== 'Todas' && o.categoria !== state.category) return false;
+          if (state.stores.size > 0 && !state.stores.has(o.loja)) return false;
+          if (Number(o.desconto || 0) < state.minDiscount) return false;
+          if (state.priceRanges.size > 0) {
+            const p = Number(o.preco_por || 0);
+            const ok = [...state.priceRanges].some(r => {
+              const [min, max] = r.split('-').map(Number);
+              return p >= min && p <= max;
+            });
+            if (!ok) return false;
+          }
+          if (state.tags.has('quente') && !o.quente) return false;
+          if (state.tags.has('cupom') && !String(o.cupom || '').trim()) return false;
+          if (state.tags.has('vale_muito') && !String(o.selo || '').toUpperCase().includes('VALE MUITO')) return false;
+          if (q) {
+            const hay = `${o.titulo} ${o.loja} ${o.categoria}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (state.sort === 'menor_preco') return Number(a.preco_por) - Number(b.preco_por);
+          if (state.sort === 'maior_desconto') return Number(b.desconto) - Number(a.desconto);
+          if (state.sort === 'recentes') return new Date(b.atualizado_em || 0) - new Date(a.atualizado_em || 0);
+          return (Number(b.quente ? 1 : 0) - Number(a.quente ? 1 : 0)) || (Number(b.desconto) - Number(a.desconto));
+        });
+
+        return list;
+      }
+
+      function cardMediaHtml(item) {
+        const icon = inferIcon(item);
+        const fallback = `<div class="fallback-icon-wrap">${iconSvg(icon)}<span>${esc(item.categoria || item.loja)}</span></div>`;
+        if (item.imagem && /^https?:\/\//i.test(item.imagem)) {
+          return `<img src="${esc(item.imagem)}" alt="${esc(item.titulo)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="fallback-icon-wrap" style="display:none;">${iconSvg(icon)}<span>${esc(item.categoria || item.loja)}</span></div>`;
+        }
+        return fallback;
+      }
+
+      function renderOffers() {
+        const list = getFilteredOffers();
+        els.offersCount.textContent = `${list.length} ${list.length === 1 ? 'oferta' : 'ofertas'}`;
+
+        if (!list.length) {
+          els.offersGrid.innerHTML = `
+            <div class="empty-state">
+              <h3>Nenhuma oferta encontrada com esses filtros</h3>
+              <p>Tente limpar os filtros ou buscar por outro produto da Shopee ou Amazon.</p>
+              <button type="button" id="btnEmptyReset">Limpar filtros</button>
+            </div>
+          `;
+          document.getElementById('btnEmptyReset')?.addEventListener('click', resetFilters);
+          return;
+        }
+
+        els.offersGrid.innerHTML = list.map(o => {
+          const fav = state.favorites.has(o.id);
+          const sc = storeClass(o.loja);
+          const desc = Number(o.desconto || 0);
+          const hasOld = Number(o.preco_de || 0) > Number(o.preco_por || 0);
+          const couponHtml = o.cupom
+            ? `<button type="button" class="coupon-chip" data-copy="${esc(o.cupom)}"><span>Cupom: ${esc(o.cupom)}</span><span>Copiar</span></button>`
+            : '';
+          return `
+            <article class="card">
+              <div class="card-media" data-detail="${esc(o.id)}">
+                <span class="store-badge ${sc}">${esc(o.loja)}</span>
+                <button type="button" class="fav-btn ${fav ? 'active' : ''}" data-fav="${esc(o.id)}" aria-label="Favoritar oferta">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </button>
+                ${cardMediaHtml(o)}
+              </div>
+              <div class="card-body">
+                <div class="card-badges">
+                  ${desc > 0 ? `<span class="badge-off">-${desc}% OFF</span>` : '<span></span>'}
+                  <span class="badge-selo">${esc(o.selo || 'VALE A PENA')} ✓</span>
+                </div>
+                <h3 class="card-title" data-detail="${esc(o.id)}">${esc(o.titulo)}</h3>
+                <div class="price-block">
+                  <div class="price-row">
+                    ${hasOld ? `<span class="price-old">De ${formatBRL(o.preco_de)}</span>` : ''}
+                    <span>por</span>
+                    <span class="price-now">${formatBRL(o.preco_por)}</span>
+                  </div>
+                  <div class="price-pay">${esc(o.pagamento || 'Confira condições na loja')}</div>
+                </div>
+                <div class="verify-line">✓ ${esc(o.nota_verificacao || 'Oferta monitorada')}</div>
+                ${couponHtml}
+                <a href="${esc(safeUrl(o.link))}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="cta-btn">
+                  IR PARA A OFERTA →
+                </a>
+                <div class="card-time">${esc(relativeTime(o.atualizado_em))}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        els.offersGrid.querySelectorAll('[data-fav]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = btn.dataset.fav;
+            if (state.favorites.has(id)) {
+              state.favorites.delete(id);
+              showToast('Removido dos favoritos.');
+            } else {
+              state.favorites.add(id);
+              showToast('Salvo nos favoritos.');
+            }
+            saveFavorites();
+            renderOffers();
+          });
+        });
+
+        els.offersGrid.querySelectorAll('[data-detail]').forEach(el => {
+          el.addEventListener('click', () => openDetailModal(el.dataset.detail));
+        });
+
+        els.offersGrid.querySelectorAll('[data-copy]').forEach(btn => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copy, `Cupom ${btn.dataset.copy} copiado!`));
+        });
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => showToast(`Código: ${text}`));
+        } else {
+          showToast(`Código: ${text}`);
+        }
+      }
+
+      function openModal(title, html) {
+        els.modalTitle.textContent = title;
+        els.modalBody.innerHTML = html;
+        els.modalOverlay.classList.add('open');
+      }
+
+      function closeModal() {
+        els.modalOverlay.classList.remove('open');
+      }
+
+      function openDetailModal(id) {
+        const o = (state.data.ofertas || []).find(item => item.id === id);
+        if (!o) return;
+        const econ = Math.max(0, Number(o.preco_de || 0) - Number(o.preco_por || 0));
+        openModal('Detalhes da Oferta', `
+          <div class="detail-grid">
+            <div class="detail-img-box">${cardMediaHtml(o)}</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <span class="store-badge ${storeClass(o.loja)}" style="position:static;display:inline-block;margin-right:6px;">${esc(o.loja)}</span>
+                <span class="badge-selo">${esc(o.selo || 'VALE A PENA')} ✓</span>
+              </div>
+              <h4 style="font-size:1.05rem;line-height:1.35;color:#fff;">${esc(o.titulo)}</h4>
+              <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid var(--border-subtle);">
+                ${Number(o.preco_de) > Number(o.preco_por) ? `<div style="font-size:0.82rem;color:#94a3b8;text-decoration:line-through;">De ${formatBRL(o.preco_de)}</div>` : ''}
+                <div style="font-family:'Outfit',sans-serif;font-size:1.65rem;font-weight:800;color:var(--amber);">${formatBRL(o.preco_por)}</div>
+                ${econ > 0 ? `<div style="font-size:0.82rem;color:#34d399;font-weight:700;">Economia estimada: ${formatBRL(econ)} (-${o.desconto}%)</div>` : ''}
+                <div style="font-size:0.78rem;color:#94a3b8;margin-top:4px;">${esc(o.pagamento || '')}</div>
+              </div>
+              ${o.cupom ? `<button type="button" class="coupon-chip" id="modalCopyCoupon"><span>Cupom: ${esc(o.cupom)}</span><span>Copiar</span></button>` : ''}
+              <a href="${esc(safeUrl(o.link))}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="cta-btn">IR PARA ${esc(o.loja.toUpperCase())} →</a>
+              <p style="font-size:0.74rem;color:#64748b;">Link de afiliado: podemos receber comissão sem custo extra para você. Confira preço e frete finais no site da loja.</p>
+            </div>
+          </div>
+        `);
+        document.getElementById('modalCopyCoupon')?.addEventListener('click', () => copyText(o.cupom, `Cupom ${o.cupom} copiado!`));
+      }
+
+      function openCouponsModal() {
+        const cupons = state.data.cupons || [];
+        const ofertasComCupom = (state.data.ofertas || []).filter(o => String(o.cupom || '').trim());
+        const htmlCupons = cupons.map(c => `
+          <div class="list-item-card" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="store-badge ${storeClass(c.loja)}" style="position:static;">${esc(c.loja)}</span>
+              <span class="badge-selo">${esc(c.destaque || 'ATIVO')}</span>
+            </div>
+            <strong style="font-size:0.95rem;color:#fff;">${esc(c.titulo)}</strong>
+            <p style="font-size:0.82rem;color:#94a3b8;">${esc(c.descricao)}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <a href="${esc(safeUrl(c.link))}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="cta-btn" style="flex:1;min-width:150px;">IR PARA A CENTRAL DE CUPONS →</a>
+            </div>
+          </div>
+        `).join('');
+
+        const htmlProd = ofertasComCupom.map(o => `
+          <div class="list-item-card">
+            <div style="min-width:0;">
+              <div style="font-size:0.86rem;font-weight:700;color:#fff;">${esc(o.titulo)}</div>
+              <div style="font-size:0.78rem;color:#67e8f9;font-weight:700;">Cupom: ${esc(o.cupom)}</div>
+            </div>
+            <button type="button" class="disc-btn" data-copy="${esc(o.cupom)}">Copiar</button>
+          </div>
+        `).join('');
+
+        openModal('Cupons Ativos — Shopee & Amazon', `
+          ${htmlCupons || '<p style="color:#94a3b8;">Nenhum cupom listado no momento.</p>'}
+          ${ofertasComCupom.length ? `<h4 style="margin:14px 0 8px;font-size:0.88rem;color:#fff;">Produtos com cupom agora</h4>${htmlProd}` : ''}
+        `);
+        els.modalBody.querySelectorAll('[data-copy]').forEach(btn => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copy, `Cupom ${btn.dataset.copy} copiado!`));
+        });
+      }
+
+      function openFavoritesModal() {
+        const list = (state.data.ofertas || []).filter(o => state.favorites.has(o.id));
+        if (!list.length) {
+          openModal('Seus Favoritos', '<p style="color:#94a3b8;">Você ainda não salvou nenhuma oferta. Clique no ícone de coração nos cards para guardar aqui.</p>');
+          return;
+        }
+        openModal(`Seus Favoritos (${list.length})`, list.map(o => `
+          <div class="list-item-card">
+            <div style="min-width:0;">
+              <div style="font-size:0.75rem;color:var(--orange-bright);font-weight:700;">${esc(o.loja)}</div>
+              <div style="font-size:0.88rem;font-weight:700;color:#fff;">${esc(o.titulo)}</div>
+              <div style="font-size:0.88rem;color:var(--amber);font-weight:800;">${formatBRL(o.preco_por)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <a href="${esc(safeUrl(o.link))}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="disc-btn active">Ir</a>
+              <button type="button" class="disc-btn" data-unfav="${esc(o.id)}">Remover</button>
+            </div>
+          </div>
+        `).join(''));
+        els.modalBody.querySelectorAll('[data-unfav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.favorites.delete(btn.dataset.unfav);
+            saveFavorites();
+            renderOffers();
+            openFavoritesModal();
+          });
+        });
+      }
+
+
+      function openTransparencyModal() {
+        openModal('Termos e Transparência de Afiliados', `
+          <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:12px;">
+            <p>O <strong>Vale a Pena?</strong> é um buscador e curador independente de ofertas das lojas <strong>Shopee</strong> e <strong>Amazon</strong>.</p>
+            <p><strong>Links de Afiliados:</strong> Participamos dos programas de afiliados da Shopee e da Amazon. Como Associado da Amazon, ganhamos com compras qualificadas. Quando você compra por um link divulgado aqui, podemos receber uma comissão sem qualquer alteração no valor final pago por você.</p>
+            <p><strong>Preços e Estoque:</strong> Não vendemos produtos diretamente nem processamos pagamentos. Valores, prazos, cupons e disponibilidade são definidos exclusivamente por cada loja e podem mudar sem aviso prévio.</p>
+            <p><strong>Responsáveis:</strong> CEOS: Leonardo Schneider Tomaz, Leandro Tomaz.</p>
+          </div>
+        `);
+      }
+
+      function openPrivacyModal() {
+        openModal('Política de Privacidade', `
+          <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:12px;">
+            <p>Este site é estático e não exige cadastro nem coleta dados pessoais sensíveis em servidor próprio.</p>
+            <p><strong>Armazenamento Local:</strong> Seus itens favoritos ficam salvos apenas no seu próprio navegador (<code>localStorage</code>) e podem ser apagados limpando os dados do site.</p>
+            <p><strong>Links Externos:</strong> Ao clicar em “Ir para a oferta”, você será direcionado para a Shopee ou Amazon, que possuem políticas de privacidade e cookies próprias.</p>
+            <p><strong>Contato:</strong> Pelo perfil oficial <a href="${IG_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--orange-bright);font-weight:700;">@_vale.a.pena_</a> no Instagram.</p>
+          </div>
+        `);
+      }
+
+      function resetFilters() {
+        state.search = '';
+        state.category = 'Todas';
+        state.stores.clear();
+        state.minDiscount = 0;
+        state.priceRanges.clear();
+        state.tags.clear();
+        state.sort = 'quentes';
+        els.searchInput.value = '';
+        els.btnClearSearch.classList.remove('visible');
+        document.querySelectorAll('input[name="priceRange"], input[name="tagFilter"]').forEach(c => c.checked = false);
+        document.querySelectorAll('.disc-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('active', b.dataset.sort === 'quentes'));
+        renderCategories();
+        renderStoreFilters();
+        renderOffers();
+      }
+
+      function handleNav(target) {
+        els.mobileMenu.classList.remove('open');
+        if (target === 'inicio') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (target === 'quentes') {
+          state.tags.add('quente');
+          const chk = document.querySelector('input[name="tagFilter"][value="quente"]');
+          if (chk) chk.checked = true;
+          renderOffers();
+          document.getElementById('offersGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (target === 'categorias') {
+          document.getElementById('categorias').scrollIntoView({ behavior: 'smooth' });
+        } else if (target === 'cupons') {
+          openCouponsModal();
+        }
+      }
+
+      async function loadOffers() {
+        try {
+          const resp = await fetch(`data/ofertas.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const json = await resp.json();
+          if (json && Array.isArray(json.ofertas)) {
+            state.data = json;
+          }
+        } catch (err) {
+          // Mantém FALLBACK_DATA silenciosamente se aberto localmente via file://
+          state.data = FALLBACK_DATA;
+        }
+        renderStoreFilters();
+        renderStatus();
+        renderOffers();
+      }
+
+      // Bindings
+      document.getElementById('searchForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.search = els.searchInput.value;
+        renderOffers();
+        document.getElementById('offersGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      els.searchInput.addEventListener('input', () => {
+        state.search = els.searchInput.value;
+        els.btnClearSearch.classList.toggle('visible', !!state.search);
+        renderOffers();
+      });
+
+      els.btnClearSearch.addEventListener('click', () => {
+        state.search = '';
+        els.searchInput.value = '';
+        els.btnClearSearch.classList.remove('visible');
+        renderOffers();
+      });
+
+      document.querySelectorAll('.popular-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.search = btn.dataset.quick;
+          els.searchInput.value = state.search;
+          els.btnClearSearch.classList.add('visible');
+          renderOffers();
+          document.getElementById('offersGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.querySelectorAll('.disc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.disc);
+          if (state.minDiscount === val) {
+            state.minDiscount = 0;
+            btn.classList.remove('active');
+          } else {
+            state.minDiscount = val;
+            document.querySelectorAll('.disc-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          }
+          renderOffers();
+        });
+      });
+
+      document.querySelectorAll('input[name="priceRange"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          if (chk.checked) state.priceRanges.add(chk.value);
+          else state.priceRanges.delete(chk.value);
+          renderOffers();
+        });
+      });
+
+      document.querySelectorAll('input[name="tagFilter"]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          if (chk.checked) state.tags.add(chk.value);
+          else state.tags.delete(chk.value);
+          renderOffers();
+        });
+      });
+
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sort = btn.dataset.sort;
+          document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderOffers();
+        });
+      });
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => handleNav(btn.dataset.nav));
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
+      document.getElementById('btnOpenFavs').addEventListener('click', openFavoritesModal);
+      document.getElementById('btnOpenTransparency').addEventListener('click', openTransparencyModal);
+      document.getElementById('btnOpenPrivacy').addEventListener('click', openPrivacyModal);
+      document.getElementById('btnModalClose').addEventListener('click', closeModal);
+      els.modalOverlay.addEventListener('click', e => { if (e.target === els.modalOverlay) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+      document.getElementById('btnMenuToggle').addEventListener('click', () => {
+        els.mobileMenu.classList.toggle('open');
+      });
+
+      function closeSidebar() {
+        els.sidebar.classList.remove('open');
+        els.sidebarBackdrop.classList.remove('open');
+      }
+      document.getElementById('btnOpenSidebar').addEventListener('click', () => {
+        els.sidebar.classList.add('open');
+        els.sidebarBackdrop.classList.add('open');
+      });
+      document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebar);
+      els.sidebarBackdrop.addEventListener('click', closeSidebar);
+
+      // Init
+      saveFavorites();
+      renderCategories();
+      renderStoreFilters();
+      renderStatus();
+      renderOffers();
+      loadOffers();
+    })();
+  </script>
+</body>
+</html>

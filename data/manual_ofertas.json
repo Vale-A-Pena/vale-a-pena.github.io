@@ -1,0 +1,4 @@
+{
+  "instrucoes": "Enquanto aguarda aprovação das APIs (ou para destacar ofertas em destaque), adicione objetos reais dentro de 'ofertas'. Exemplo de campos: id, titulo, loja ('Shopee' ou 'Amazon'), categoria, preco_de, preco_por, desconto, pagamento, selo ('VALE MUITO', 'SUPER OFERTA', 'VALE A PENA' ou 'BARATO'), nota_verificacao, cupom, imagem (URL https da foto), link (seu link de afiliado), quente (true/false).",
+  "ofertas": []
+}

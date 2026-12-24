@@ -1,0 +1,71 @@
+{
+  "limite_por_palavra": 6,
+  "limite_total_ofertas": 60,
+  "desconto_minimo_percentual": 10,
+  "categorias_monitoradas": [
+    {
+      "termo": "air fryer",
+      "categoria": "Casa & Cozinha",
+      "lojas": [
+        "Shopee",
+        "Amazon"
+      ]
+    },
+    {
+      "termo": "fone bluetooth",
+      "categoria": "Eletrônicos",
+      "lojas": [
+        "Shopee",
+        "Amazon"
+      ]
+    },
+    {
+      "termo": "smartphone",
+      "categoria": "Smartphones",
+      "lojas": [
+        "Shopee",
+        "Amazon"
+      ]
+    },
+    {
+      "termo": "notebook",
+      "categoria": "Notebooks",
+      "lojas": [
+        "Amazon",
+        "Shopee"
+      ]
+    },
+    {
+      "termo": "playstation 5",
+      "categoria": "Games & Consoles",
+      "lojas": [
+        "Amazon",
+        "Shopee"
+      ]
+    },
+    {
+      "termo": "smart tv 4k",
+      "categoria": "Eletrônicos",
+      "lojas": [
+        "Amazon",
+        "Shopee"
+      ]
+    },
+    {
+      "termo": "tenis corrida",
+      "categoria": "Moda & Calçados",
+      "lojas": [
+        "Shopee",
+        "Amazon"
+      ]
+    },
+    {
+      "termo": "cafeteira eletrica",
+      "categoria": "Casa & Cozinha",
+      "lojas": [
+        "Shopee",
+        "Amazon"
+      ]
+    }
+  ]
+}
