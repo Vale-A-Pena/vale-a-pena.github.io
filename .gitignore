@@ -1,0 +1,79 @@
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs e temporários
+*.log
+*.tmp
+*.bak
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+# Dependências e builds (recriados com npm install / build)
+node_modules/
+dist/
+out/
+release/
+*.exe
+*.blockmap
+npm-debug.log*
+
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs, temporários, SO e editores
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+# Cache e pacotes Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Credenciais e configs locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+*.local.json
+
+# Logs, temporários, SO e editores
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
