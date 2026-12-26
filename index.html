@@ -1279,6 +1279,75 @@
 
     .modal-close:hover { background: rgba(255, 122, 0, 0.25); }
 
+    /* Retorno do OAuth do Mercado Livre direto na raiz do site */
+    .oauth-status-pill {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .oauth-status-pill.ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .oauth-status-pill.err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    #oauthCallbackBody p {
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+    }
+
+    #oauthCallbackBody code {
+      background: #0b1220;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.86em;
+      color: #fbbf24;
+      word-break: break-word;
+    }
+
+    .oauth-url-box {
+      width: 100%;
+      min-height: 96px;
+      margin: 8px 0 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      resize: vertical;
+    }
+
+    .oauth-copy-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #ff7a00, #ff9429);
+      color: #0b1220;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .oauth-copy-btn:hover { filter: brightness(1.06); }
+
     .detail-grid {
       display: grid;
       grid-template-columns: 180px minmax(0, 1fr);
@@ -1635,6 +1704,17 @@
 
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Retorno do OAuth do Mercado Livre quando o redirect_uri é a raiz do site -->
+  <div class="modal-overlay" id="oauthCallbackOverlay" role="dialog" aria-modal="true" aria-labelledby="oauthCallbackTitle">
+    <div class="modal" style="max-width: 640px;">
+      <div class="modal-head">
+        <h3 id="oauthCallbackTitle">Autorização do Mercado Livre</h3>
+        <button type="button" class="modal-close" id="btnOauthCallbackClose" aria-label="Fechar">×</button>
+      </div>
+      <div id="oauthCallbackBody"></div>
+    </div>
+  </div>
 
   <!-- Snapshot do Mercado Livre em JS: permite abrir o site via file:// (fetch local é bloqueado) -->
   <script src="data/ofertas-ml.js"></script>
@@ -2684,7 +2764,81 @@
       document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebar);
       els.sidebarBackdrop.addEventListener('click', closeSidebar);
 
+      // Se o Mercado Livre redirecionar o OAuth para a raiz do site
+      // (https://vale-a-pena.github.io/?code=...&state=...), mostra a URL completa
+      // para copiar e colar no terminal do login manual (node scripts/ml-auth.mjs login --manual).
+      function maybeShowOAuthCallback() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code') || '';
+        const error = params.get('error') || '';
+        const errorDescription = params.get('error_description') || params.get('error_reason') || '';
+        if (!code && !error) return;
+
+        const overlay = document.getElementById('oauthCallbackOverlay');
+        const body = document.getElementById('oauthCallbackBody');
+        const closeBtn = document.getElementById('btnOauthCallbackClose');
+        if (!overlay || !body) return;
+        const fullUrl = window.location.href;
+        body.innerHTML = '';
+
+        const pill = document.createElement('span');
+        pill.className = 'oauth-status-pill ' + (error ? 'err' : 'ok');
+        pill.textContent = error ? 'AUTORIZAÇÃO NÃO CONCLUÍDA' : 'CÓDIGO RECEBIDO';
+        body.appendChild(pill);
+
+        const intro = document.createElement('p');
+        if (error) {
+          intro.textContent = 'O Mercado Livre não autorizou o acesso: ';
+          const strong = document.createElement('strong');
+          strong.textContent = errorDescription ? `${error} — ${errorDescription}` : error;
+          intro.appendChild(strong);
+          const next = document.createElement('p');
+          next.textContent = 'Volte ao terminal e rode o login novamente. Se o erro for access_denied, a autorização foi cancelada na tela do Mercado Livre.';
+          body.append(intro, next);
+        } else {
+          intro.innerHTML = 'Autorização concluída. Copie a <strong>URL completa</strong> abaixo (inclui <code>code</code> e <code>state</code>) e cole no terminal quando o comando pedir.';
+          const box = document.createElement('textarea');
+          box.className = 'oauth-url-box';
+          box.readOnly = true;
+          box.value = fullUrl;
+          box.setAttribute('aria-label', 'URL completa de redirecionamento');
+          box.addEventListener('focus', () => box.select());
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'oauth-copy-btn';
+          copyBtn.textContent = 'Copiar URL completa';
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(fullUrl);
+              copyBtn.textContent = 'URL copiada!';
+            } catch (err) {
+              box.focus();
+              box.select();
+              try {
+                document.execCommand('copy');
+                copyBtn.textContent = 'URL copiada!';
+              } catch (e) {
+                copyBtn.textContent = 'Selecione e copie a URL acima';
+              }
+            }
+            setTimeout(() => { copyBtn.textContent = 'Copiar URL completa'; }, 2500);
+          });
+          body.append(intro, box, copyBtn);
+          if (!params.get('state')) {
+            const warn = document.createElement('p');
+            warn.innerHTML = 'Atenção: a URL não contém o parâmetro <code>state</code>; o login será rejeitado por segurança.';
+            body.appendChild(warn);
+          }
+        }
+
+        overlay.classList.add('open');
+        const close = () => overlay.classList.remove('open');
+        if (closeBtn) closeBtn.addEventListener('click', close);
+        overlay.addEventListener('click', (ev) => { if (ev.target === overlay) close(); });
+      }
+
       // Init
+      maybeShowOAuthCallback();
       saveFavorites();
       renderCategories();
       renderStoreFilters();

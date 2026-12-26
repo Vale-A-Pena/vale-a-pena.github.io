@@ -68,15 +68,28 @@ Sem credenciais de um aplicativo do Mercado Livre e sem a autorização de uma c
 
 ### 1. Criar o aplicativo no DevCenter
 
-1. Acesse **<https://developers.mercadolivre.com.br/devcenter>** com a conta **administradora** da conta Mercado Livre (operadores/colaboradores não podem autorizar).
-2. Em **Suas aplicações → Criar aplicativo**, preencha nome, descrição e URL do site (`https://vale-a-pena.github.io`).
-3. Em **URIs de redirecionamento**, cadastre um endereço **HTTPS** — o DevCenter exige HTTPS. Use a página de callback deste projeto:
-   ```text
-   https://vale-a-pena.github.io/callback.html
-   ```
-   (publique o `callback.html` no GitHub Pages antes de autorizar; ele é só uma página estática que mostra a URL de retorno para você copiar).
-4. Anote o **App ID** (`ML_CLIENT_ID`) e a **Secret Key** (`ML_CLIENT_SECRET`).
-5. Escopos/permissões: habilite leitura e `offline_access` (necessário para o `refresh_token` renovar o acesso). Se marcar **PKCE** no app, use `ML_PKCE=1` (ou `--pkce`); se não marcar, deixe desligado (`--no-pkce`).
+1. Acesse **<https://developers.mercadolivre.com.br/devcenter>** com a conta **administradora** da conta Mercado Livre (operadores/colaboradores não podem autorizar; usuários de teste não podem criar aplicativos).
+2. Em **Minhas aplicações → Criar nova aplicação**, preencha o formulário (sugestões prontas):
+   - **Nome:** `Vale a Pena Ofertas` (precisa ser único no site)
+   - **Nome curto:** `vale-a-pena` (vira parte da URL do app)
+   - **Descrição (até 150 caracteres):** `Buscador de ofertas do Mercado Livre para o site vale-a-pena.github.io.`
+   - **Logo:** `assets/logo.png` (PNG 512×512, 346 KB — limite 1 MB)
+   - **Propósito da solução:** `Pessoal` (ou `Negócios`, se preferir tratar como projeto comercial)
+   - **Quantidade de usuários:** a menor faixa disponível (o site usa apenas a sua conta)
+   - **Uso previsto / O que o aplicativo fará (até 200 caracteres):** `Exibe ofertas publicas do Mercado Livre no site vale-a-pena.github.io, atualizando precos e descontos a cada 5 minutos.`
+   - **Link de demonstração:** `https://vale-a-pena.github.io`
+   - **É aplicativo de teste:** deixe desmarcado (a conta que vai autorizar é real).
+3. Na etapa **Configuração e permissões**:
+   - **URIs de redirecionamento:** cadastre um endereço **HTTPS** (o DevCenter exige HTTPS). Use a página de callback deste projeto:
+     ```text
+     https://vale-a-pena.github.io/callback.html
+     ```
+     Se o formulário recusar endereços com caminho e exigir apenas a raiz do domínio, cadastre `https://vale-a-pena.github.io` e troque `ML_REDIRECT_URI` no `.env` para `https://vale-a-pena.github.io` — nesse caso o próprio site exibe o painel de copiar a URL de retorno. (Os dois `redirect_uri` precisam ser **idênticos** ao cadastrado.)
+   - **Permissões funcionais:** habilite **Leitura e escrita** (inclui leitura); a permissão **Usuários** já vem ativa por padrão. O `offline_access` é pedido no login.
+   - **PKCE:** se marcar/deixar habilitado no app, use `ML_PKCE=1` (ou `--pkce`); se não estiver habilitado, deixe `ML_PKCE=0` (`--no-pkce`, padrão do `.env.example`).
+   - **Configuração de notificações:** não é necessária para o coletor; pode deixar em branco.
+4. Aceite os **Termos e Condições** e a **Declaração de Privacidade**, conclua a verificação de segurança e envie.
+5. **Aguarde a revisão:** segundo a documentação oficial (dez/2026), a aplicação fica na aba **Em revisão** por até **3 dias úteis** e, enquanto estiver em revisão, os fluxos de login e emissão de tokens retornam erro. Quando ela aparecer em **Produção** (habilitada), copie o **App ID** (Client ID) e a **Secret Key** (Client Secret). Se for rejeitada, crie uma nova preenchendo o formulário com o máximo de detalhes (os motivos não são informados).
 
 > O `redirect_uri` enviado no login precisa ser **idêntico** ao cadastrado no app. Se o seu app aceitar `http://localhost:8787/callback`, também é possível usar o modo local (`node scripts/ml-auth.mjs login`), que sobe um servidor temporário em loopback.
 
@@ -110,8 +123,8 @@ node scripts/ml-auth.mjs login --manual
 
 1. O comando imprime a **URL de autorização** do Mercado Livre. Abra-a no navegador.
 2. Entre com a conta administradora e autorize o aplicativo.
-3. O Mercado Livre redireciona para `https://vale-a-pena.github.io/callback.html?code=...&state=...`.
-4. A página de callback mostra a **URL completa** e um botão **Copiar URL completa**.
+3. O Mercado Livre redireciona para `https://vale-a-pena.github.io/callback.html?code=...&state=...` (ou para a raiz, `https://vale-a-pena.github.io/?code=...&state=...`, se foi esse o `redirect_uri` cadastrado — nesse caso o próprio site abre o mesmo painel).
+4. A página mostra a **URL completa** e um botão **Copiar URL completa**.
 5. Cole essa URL no terminal quando o comando pedir. O script valida origem, caminho e `state`, troca o `code` por tokens e salva em `scripts/ml-auth.local.json` (permissão restrita, ignorado pelo git).
 
 Se o seu aplicativo permitir `http://localhost:8787/callback`, rode `node scripts/ml-auth.mjs login` (sem `--manual`): o navegador abre sozinho e o servidor local recebe o callback.
