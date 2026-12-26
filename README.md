@@ -25,6 +25,8 @@ Instagram oficial: **[@_vale.a.pena_](https://www.instagram.com/_vale.a.pena_/)*
 │   └── historico-ml.json             # Histórico diário de preços por produto (até 180 dias)
 ├── scripts/
 │   ├── ml-auth.mjs                   # OAuth 2.0 Mercado Livre (CLI + módulo)
+│   ├── ml-token-store.mjs            # Criptografa/descriptografa o token (AES-256-GCM + scrypt)
+│   ├── ml-token.enc.json             # Token do ML criptografado (criado após o login; seguro para commit)
 │   ├── fetch-ml.mjs                  # Coletor Mercado Livre -> data/ofertas-ml.json + .js + historico-ml.json
 │   ├── coletar_ofertas.py            # (desativado) Coletor Python (Shopee + Amazon + manuais)
 │   ├── config.json                   # Termos monitorados e limites
@@ -48,7 +50,7 @@ Requisitos para os scripts do Mercado Livre: **Node.js 18+** (sem dependências 
   python -m http.server 8000
   # abra http://localhost:8000
   ```
-  Via HTTP o site busca `data/ofertas-ml.json` atualizado e usa o `.js` apenas como reserva.
+  Via HTTP local o site busca `data/ofertas-ml.json` atualizado e usa o `.js` apenas como reserva. Em produção (GitHub Pages/domínio próprio) o site busca primeiro o JSON direto do repositório (`raw.githubusercontent.com`), para refletir o commit do workflow a cada 5 min sem depender do rebuild do Pages; se falhar, usa o `data/ofertas-ml.json` do Pages e, por último, o snapshot `.js`.
 
 Sempre que `data/ofertas-ml.json` for editado à mão (ex.: para preencher `affiliate_url`), rode:
 
@@ -114,6 +116,17 @@ node scripts/ml-auth.mjs login --manual
 
 Se o seu aplicativo permitir `http://localhost:8787/callback`, rode `node scripts/ml-auth.mjs login` (sem `--manual`): o navegador abre sozinho e o servidor local recebe o callback.
 
+Depois do login, criptografe o token para uso no GitHub Actions (o arquivo gerado pode ser commitado com segurança):
+
+```bash
+node scripts/ml-token-store.mjs encrypt
+# gera scripts/ml-token.enc.json (AES-256-GCM; chave derivada do ML_CLIENT_SECRET via scrypt)
+
+node scripts/ml-token-store.mjs decrypt   # restaura o token local a partir do arquivo criptografado
+```
+
+O `scripts/ml-token.enc.json` **não** contém tokens em texto puro: sem o `ML_CLIENT_SECRET` (que fica só no GitHub Secrets e no `.env` local) o conteúdo é inutilizável. Se você trocar/rotacionar o `ML_CLIENT_SECRET` no DevCenter, refaça o login local e rode `encrypt` novamente.
+
 ### 4. Coletar as ofertas
 
 ```bash
@@ -162,6 +175,7 @@ Variáveis aceitas (ambiente ou `.env`): `ML_CLIENT_ID`, `ML_CLIENT_SECRET`, `ML
 | `forbidden` (403 PolicyAgent) | Endpoint bloqueado por política ou token sem permissão | O `fetch-ml` tenta o fallback `/products/search`; se persistir, verifique permissões do app e tente mais tarde |
 | `local_rate_limited` (429) | Muitas requisições | Aguarde alguns segundos e tente de novo |
 | `unauthorized_client` / `invalid_operator_user_id` | Quem autorizou não é administrador ou o app não tem o grant | Autorize com a conta administradora; revise as configurações do app |
+| `Não foi possível descriptografar o token` | `ML_CLIENT_SECRET` diferente do usado ao criptografar, arquivo adulterado ou ausente | Confira o secret; se trocou o secret no DevCenter, refaça o login local e `node scripts/ml-token-store.mjs encrypt` |
 | `ML_ACCESS_TOKEN` expirado | Bearer avulso não renova | Faça login OAuth ou defina um token novo |
 
 ### Segurança
@@ -170,6 +184,7 @@ Variáveis aceitas (ambiente ou `.env`): `ML_CLIENT_ID`, `ML_CLIENT_SECRET`, `ML
 - O arquivo de token é gravado com permissão `0600` e escrito de forma atômica.
 - `logout` remove apenas o arquivo local. Para revogar de fato, use **Administrar Permissões** no painel Meus Aplicativos do Mercado Livre.
 - O `refresh_token` é de **uso único**: cada renovação devolve um novo, que é salvo automaticamente no lugar do anterior.
+- O `scripts/ml-token.enc.json` é criptografado com AES-256-GCM e chave derivada do `ML_CLIENT_SECRET` (scrypt, salt/IV aleatórios por gravação). Ainda assim, trate-o como sensível: quem tiver o arquivo **e** o `ML_CLIENT_SECRET` tem acesso ao refresh token.
 
 ---
 
@@ -179,14 +194,17 @@ O workflow `.github/workflows/atualizar-ofertas.yml` roda **a cada 5 minutos** (
 
 | Secret | Valor |
 | --- | --- |
-| `ML_CLIENT_ID` | App ID do aplicativo |
-| `ML_CLIENT_SECRET` | Secret Key do aplicativo |
-| `ML_REFRESH_TOKEN` | campo `refresh_token` de `scripts/ml-auth.local.json` obtido no login local |
-| `GH_PAT` | Personal Access Token (classic com escopo `repo` ou fine-grained com permissão de ler/escrever **Secrets** neste repositório) |
+| `ML_CLIENT_ID` | App ID do aplicativo (obrigatório) |
+| `ML_CLIENT_SECRET` | Secret Key do aplicativo (obrigatório; também é a chave que descriptografa o token) |
+| `ML_REFRESH_TOKEN` | Opcional: usado só no primeiro bootstrap se `scripts/ml-token.enc.json` ainda não existir |
 
-Por que o `GH_PAT`: o `refresh_token` é de uso único e muda a cada execução. O workflow grava o novo valor de volta no secret `ML_REFRESH_TOKEN` usando `gh secret set`. Sem `GH_PAT`, a etapa do Mercado Livre é **ignorada de propósito** para não consumir o refresh token sem salvar o novo. Se preferir não usar o workflow para o ML, basta rodar `node scripts/fetch-ml.mjs` localmente e commitar `data/ofertas-ml.json` + `data/ofertas-ml.js`.
+Não é mais necessário `GH_PAT`. O workflow descriptografa `scripts/ml-token.enc.json` em um arquivo local temporário do runner, roda o coletor (que renova o `access_token`/`refresh_token` via OAuth), criptografa de volta o token rotacionado e commita apenas o que mudou (`data/ofertas-ml.json`, `data/ofertas-ml.js`, `data/historico-ml.json`, `scripts/ml-token.enc.json`) usando o `GITHUB_TOKEN` nativo (`permissions: contents: write`). O token em texto puro é sempre apagado do runner no último passo (`if: always()`).
 
-O workflow só faz commit quando `data/ofertas-ml.json`, `data/ofertas-ml.js` ou `data/historico-ml.json` mudam, e usa `concurrency` para não ter duas execuções simultâneas consumindo o mesmo `refresh_token`. Ele também está pronto para a volta da Shopee/Amazon (ver seção abaixo), mas hoje atualiza somente o Mercado Livre.
+> Como o `GITHUB_TOKEN` não dispara novos builds do GitHub Pages, o `index.html` em produção busca o JSON direto de `raw.githubusercontent.com` (com cache de até ~5 min); assim as ofertas novas aparecem sem precisar de rebuild do Pages.
+
+Se `ML_CLIENT_ID`/`ML_CLIENT_SECRET` não estiverem configurados, a etapa do Mercado Livre é ignorada de propósito e o workflow termina com sucesso sem alterar nada. Se você preferir não usar o workflow para o ML, basta rodar `node scripts/fetch-ml.mjs` localmente e commitar `data/ofertas-ml.json` + `data/ofertas-ml.js` + `data/historico-ml.json`.
+
+O workflow só faz commit quando os arquivos mudam, e usa `concurrency` para não ter duas execuções simultâneas consumindo o mesmo `refresh_token`. Ele também está pronto para a volta da Shopee/Amazon (ver seção abaixo), mas hoje atualiza somente o Mercado Livre.
 
 **Limites importantes do cron de 5 minutos:**
 

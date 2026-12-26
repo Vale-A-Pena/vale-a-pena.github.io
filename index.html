@@ -1642,6 +1642,10 @@
     (function () {
       const IG_URL = 'https://www.instagram.com/_vale.a.pena_/';
       const ML_STORE = 'Mercado Livre';
+      // Em produção o site lê o JSON versionado direto do repositório (raw.githubusercontent.com)
+      // para refletir o commit do workflow a cada 5 min sem depender do rebuild do GitHub Pages
+      // (commits feitos pelo GITHUB_TOKEN do Actions não disparam o build do Pages).
+      const ML_RAW_JSON_URL = 'https://raw.githubusercontent.com/Vale-A-Pena/vale-a-pena.github.io/main/data/ofertas-ml.json';
 
       // Dados iniciais: o site exibe apenas ofertas do Mercado Livre por enquanto.
       // Outras lojas ficam desativadas temporariamente até a configuração das APIs/afiliados.
@@ -2501,25 +2505,65 @@
         };
       }
 
+      function isLocalHost(hostname) {
+        const h = String(hostname || '').toLowerCase();
+        return (
+          !h ||
+          h === 'localhost' ||
+          h === '127.0.0.1' ||
+          h === '::1' ||
+          h === '[::1]' ||
+          h.endsWith('.localhost')
+        );
+      }
+
+      async function fetchMlJsonFrom(url) {
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const json = await resp.json();
+        const rawOffers = extractMlOffers(json);
+        if (!Array.isArray(rawOffers)) throw new Error('JSON de ofertas inválido');
+        let updatedAt = '';
+        if (!Array.isArray(json) && json && typeof json === 'object' && json.updatedAt) {
+          const d = new Date(json.updatedAt);
+          if (!isNaN(d.getTime())) updatedAt = d.toISOString();
+        }
+        if (!updatedAt) {
+          const lastModified = resp.headers.get('last-modified');
+          const parsedDate = lastModified ? new Date(lastModified) : null;
+          if (parsedDate && !isNaN(parsedDate.getTime())) updatedAt = parsedDate.toISOString();
+        }
+        return {
+          offers: rawOffers.map((o, i) => normalizeMlOffer(o, i, updatedAt)).filter(Boolean),
+          updatedAt
+        };
+      }
+
       async function loadMlOffers() {
         const embedded = readEmbeddedMlOffers();
         // Via file:// o navegador bloqueia fetch() de arquivos locais: usa o snapshot JS.
         if (!/^https?:$/i.test(window.location.protocol)) return embedded;
-        try {
-          const resp = await fetch(`data/ofertas-ml.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const json = await resp.json();
-          const lastModified = resp.headers.get('last-modified');
-          const parsedDate = lastModified ? new Date(lastModified) : null;
-          const updatedAt = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : '';
-          return {
-            offers: extractMlOffers(json).map((o, i) => normalizeMlOffer(o, i, updatedAt)).filter(Boolean),
-            updatedAt
-          };
-        } catch (err) {
-          // Se o JSON falhar (arquivo ausente, offline etc.), usa o snapshot JS.
-          return embedded;
+
+        const stamp = Date.now();
+        const sources = [];
+        // Em produção (GitHub Pages/domínio próprio) tenta primeiro o JSON do repositório:
+        // o workflow o atualiza a cada 5 min mesmo sem rebuild do Pages.
+        if (!isLocalHost(window.location.hostname)) {
+          sources.push(`${ML_RAW_JSON_URL}?t=${stamp}`);
         }
+        sources.push(`data/ofertas-ml.json?t=${stamp}`);
+
+        let fallback = null;
+        for (const url of sources) {
+          try {
+            const result = await fetchMlJsonFrom(url);
+            if (result.offers.length) return result;
+            if (!fallback && result.updatedAt) fallback = result;
+          } catch (err) {
+            // tenta a próxima fonte; se todas falharem, usa o snapshot JS embutido
+          }
+        }
+        return fallback || embedded;
       }
 
       async function loadOffers() {

@@ -48,7 +48,7 @@
  *                    O fallback usa o mesmo origin de ML_API_URL (/products/search e /products/{id}).
  *
  * Saídas:
- *   data/ofertas-ml.json    lista JSON normalizada (fonte da verdade, com price_history)
+ *   data/ofertas-ml.json    JSON normalizado { updatedAt, offers } (fonte da verdade, com price_history)
  *   data/ofertas-ml.js      window.__VAP_ML_OFFERS__ = { updatedAt, offers } (fallback para file://)
  *   data/historico-ml.json  histórico diário de preços por produto (até 180 dias por produto)
  */
@@ -143,9 +143,9 @@ Variáveis de ambiente opcionais:
   ML_API_URL                 URL do endpoint de busca (padrão: ${DEFAULT_API_URL})
 
 Saída:
-  data/ofertas-ml.json — lista JSON com id, title, price, original_price, discount_pct,
-  thumbnail (https), permalink, affiliate_url (vazio; links já preenchidos são preservados)
-  e price_history (histórico diário de preços: [{ d: 'YYYY-MM-DD', p: preço }]).
+  data/ofertas-ml.json — JSON { updatedAt, offers: [...] }; cada oferta tem id, title, price,
+  original_price, discount_pct, thumbnail (https), permalink, affiliate_url (vazio; links já
+  preenchidos são preservados) e price_history (histórico diário: [{ d: 'YYYY-MM-DD', p: preço }]).
   data/ofertas-ml.js   — o mesmo conteúdo em window.__VAP_ML_OFFERS__ para abrir o site via file://.
   data/historico-ml.json — histórico diário de preços por produto (até ${HISTORY_MAX_POINTS} dias por produto).`);
 }
@@ -645,21 +645,28 @@ async function syncJsFromJson() {
   const offers = extractOfferList(parsed);
   if (!offers) {
     console.error(
-      '[ML] Formato inesperado em data/ofertas-ml.json (esperado uma lista de ofertas).'
+      '[ML] Formato inesperado em data/ofertas-ml.json (esperado { updatedAt, offers } ou uma lista de ofertas).'
     );
     process.exitCode = 1;
     return;
   }
 
-  let updatedAt = new Date().toISOString();
-  try {
-    const info = await stat(OUTPUT_PATH);
-    if (info.mtime instanceof Date && !Number.isNaN(info.mtime.getTime())) {
-      updatedAt = info.mtime.toISOString();
-    }
-  } catch {
-    // mantém o horário atual
+  let updatedAt = '';
+  if (!Array.isArray(parsed) && parsed && typeof parsed === 'object') {
+    const fromJson = Date.parse(String(parsed.updatedAt || ''));
+    if (Number.isFinite(fromJson)) updatedAt = new Date(fromJson).toISOString();
   }
+  if (!updatedAt) {
+    try {
+      const info = await stat(OUTPUT_PATH);
+      if (info.mtime instanceof Date && !Number.isNaN(info.mtime.getTime())) {
+        updatedAt = info.mtime.toISOString();
+      }
+    } catch {
+      // usa o horário atual
+    }
+  }
+  if (!updatedAt) updatedAt = new Date().toISOString();
 
   // Mantém o histórico mestre coerente com o JSON (semeia produtos ausentes usando
   // o price_history da oferta ou, na falta dele, o preço atual na data do JSON).
@@ -854,8 +861,9 @@ async function main() {
   recordPriceHistory(historyState, offers, now);
   const offersWithHistory = attachPriceHistory(offers, historyState);
 
+  const offersPayload = { updatedAt, offers: offersWithHistory };
   await mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-  await writeFile(OUTPUT_PATH, `${JSON.stringify(offersWithHistory, null, 2)}\n`, 'utf8');
+  await writeFile(OUTPUT_PATH, `${JSON.stringify(offersPayload, null, 2)}\n`, 'utf8');
   await writeFile(OUTPUT_JS_PATH, renderOffersScript(offersWithHistory, updatedAt), 'utf8');
   await writeFile(HISTORY_PATH, `${JSON.stringify(historyState, null, 2)}\n`, 'utf8');
 
