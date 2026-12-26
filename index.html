@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vale a Pena? — Buscador de Ofertas Shopee e Amazon</title>
-  <meta name="description" content="Buscador de ofertas selecionadas da Shopee e da Amazon. Compare descontos, cupons e encontre promoções verificadas no Vale a Pena?." />
-  <meta property="og:title" content="Vale a Pena? — Buscador de Ofertas" />
-  <meta property="og:description" content="Ofertas selecionadas da Shopee e da Amazon em um só lugar." />
+  <title>Vale a Pena? — Buscador de Ofertas do Mercado Livre</title>
+  <meta name="description" content="Buscador de ofertas selecionadas do Mercado Livre. Compare descontos, preços e encontre promoções verificadas no Vale a Pena?." />
+  <meta property="og:title" content="Vale a Pena? — Buscador de Ofertas do Mercado Livre" />
+  <meta property="og:description" content="Ofertas selecionadas do Mercado Livre em um só lugar." />
   <meta property="og:image" content="assets/logo.png" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,8 +29,6 @@
       --green: #10b981;
       --green-dark: #059669;
       --red-badge: #ea580c;
-      --amazon-blue: #2563eb;
-      --shopee-orange: #ee4d2d;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --text-soft: #cbd5e1;
@@ -293,14 +291,18 @@
 
     .hero-title {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+      font-size: clamp(2rem, 4.8vw, 3.35rem);
       font-weight: 900;
       letter-spacing: -0.02em;
       line-height: 1.08;
       text-transform: uppercase;
       color: #ffffff;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
     .hero-title .accent {
@@ -308,6 +310,20 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+    }
+
+    .hero-brand-line {
+      display: block;
+    }
+
+    .hero-tagline {
+      display: block;
+      font-size: clamp(1.12rem, 2.35vw, 1.72rem);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      max-width: 680px;
     }
 
     .hero-subtitle {
@@ -334,8 +350,7 @@
       color: #fff;
     }
 
-    .store-dot.shopee { background: var(--shopee-orange); }
-    .store-dot.amazon { background: var(--amazon-blue); }
+    .store-dot.mercado { background: #ffe600; color: #2d3277; }
 
     .search-box {
       display: flex;
@@ -792,8 +807,7 @@
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .store-badge.amazon { background: var(--amazon-blue); }
-    .store-badge.shopee { background: var(--shopee-orange); }
+    .store-badge.mercado { background: #ffe600; color: #2d3277; }
     .store-badge.other { background: #475569; }
 
     .fav-btn {
@@ -906,6 +920,157 @@
       display: flex;
       align-items: center;
       gap: 5px;
+    }
+
+    /* ---------- HISTÓRICO DE PREÇOS ---------- */
+    .price-history-card {
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .price-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .price-history-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.59rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+
+    .price-history-pill.good {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .price-history-pill.warn {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .price-history-pill.neutral {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .price-chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .price-chart-empty {
+      font-size: 0.7rem;
+      color: #64748b;
+      padding: 12px 0;
+      text-align: center;
+    }
+
+    .price-history-note {
+      font-size: 0.68rem;
+      line-height: 1.38;
+      color: #94a3b8;
+    }
+
+    .price-history-note.good { color: #6ee7b7; }
+    .price-history-note.warn { color: #fca5a5; }
+
+    .price-history-panel {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .price-history-panel .price-history-head {
+      font-size: 0.82rem;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #fff;
+    }
+
+    .price-history-sub {
+      font-size: 0.69rem;
+      color: #64748b;
+      margin: 2px 0 6px;
+    }
+
+    .price-insight-text {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 8px 0 10px;
+    }
+
+    .price-insight-text.good { color: #a7f3d0; }
+    .price-insight-text.warn { color: #fecaca; }
+
+    .price-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .price-stats > div {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .price-stats span {
+      font-size: 0.59rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 800;
+    }
+
+    .price-stats strong {
+      font-size: 0.85rem;
+      color: #fbbf24;
+      font-weight: 800;
+    }
+
+    .price-stats small {
+      font-size: 0.62rem;
+      color: #64748b;
+      line-height: 1.3;
+    }
+
+    .chart-axis-label {
+      font-size: 10px;
+      fill: #64748b;
+      font-family: 'Inter', sans-serif;
     }
 
     .coupon-chip {
@@ -1213,6 +1378,7 @@
       .card-media { height: 150px; padding: 12px; }
       .price-now { font-size: 1.08rem; }
       .card-title { font-size: 0.83rem; }
+      .price-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -1285,13 +1451,13 @@
 
     <div class="hero-content">
       <h1 class="hero-title">
-        <span class="accent">Vale a Pena?</span> A gente busca as<br />melhores ofertas pra você!
+        <span class="accent hero-brand-line">Vale a Pena?</span>
+        <span class="hero-tagline">A gente busca as melhores ofertas pra você!</span>
       </h1>
       <p class="hero-subtitle">
-        Curadoria e busca rápida nas lojas que você mais compra no Brasil:
+        Curadoria e busca rápida nas melhores ofertas do Mercado Livre:
         <span class="hero-stores">
-          <span class="store-dot shopee">Shopee</span>
-          <span class="store-dot amazon">Amazon</span>
+          <span class="store-dot mercado">Mercado Livre</span>
         </span>
       </p>
 
@@ -1398,7 +1564,7 @@
 
       <div class="status-strip" id="statusStrip">
         <span id="statusText">Carregando ofertas...</span>
-        <span id="statusMeta">Shopee &amp; Amazon</span>
+        <span id="statusMeta">Mercado Livre</span>
       </div>
 
       <div class="grid" id="offersGrid"></div>
@@ -1418,7 +1584,7 @@
             </div>
           </div>
           <p>
-            Acompanhe promoções selecionadas da Shopee e da Amazon em um só lugar.
+            Acompanhe promoções selecionadas do Mercado Livre em um só lugar.
             Siga também nosso perfil oficial no Instagram para receber achados em primeira mão.
           </p>
         </div>
@@ -1445,9 +1611,8 @@
       </div>
 
       <div class="footer-disclosure">
-        <strong>Aviso de Transparência:</strong> O <strong>Vale a Pena?</strong> participa dos Programas de Afiliados da <strong>Shopee</strong> e da <strong>Amazon</strong>.
-        Como Associado da Amazon, ganhamos com compras qualificadas. Os links exibidos neste site podem gerar comissões sem nenhum custo adicional para você.
-        Os preços, estoques e cupons exibidos podem sofrer alterações a qualquer momento diretamente nas lojas parceiras.
+        <strong>Aviso de Transparência:</strong> O <strong>Vale a Pena?</strong> pode usar links de afiliado em ofertas do <strong>Mercado Livre</strong>, quando disponíveis. Os links exibidos neste site podem gerar comissões sem nenhum custo adicional para você.
+        Os preços, estoques e cupons exibidos podem sofrer alterações a qualquer momento diretamente no Mercado Livre.
       </div>
 
       <div class="footer-bottom">
@@ -1471,189 +1636,24 @@
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Snapshot do Mercado Livre em JS: permite abrir o site via file:// (fetch local é bloqueado) -->
+  <script src="data/ofertas-ml.js"></script>
   <script>
     (function () {
       const IG_URL = 'https://www.instagram.com/_vale.a.pena_/';
+      const ML_STORE = 'Mercado Livre';
 
-      // Fallback usado apenas se o HTML for aberto direto via file:// no PC (fora do GitHub Pages)
+      // Dados iniciais: o site exibe apenas ofertas do Mercado Livre por enquanto.
+      // Outras lojas ficam desativadas temporariamente até a configuração das APIs/afiliados.
+      // As ofertas reais vêm de data/ofertas-ml.json (via HTTP) ou data/ofertas-ml.js (via file://).
       const FALLBACK_DATA = {
         meta: {
-          atualizado_em: '2026-12-24T13:45:00-03:00',
+          atualizado_em: '',
           modo: 'demonstracao',
-          lojas_ativas: ['Shopee', 'Amazon']
+          lojas_ativas: ['Mercado Livre']
         },
-        cupons: [
-          {
-            loja: 'Shopee',
-            codigo: 'NO-APP',
-            titulo: 'Central de Cupons e Frete Grátis da Shopee',
-            descricao: 'Resgate cupons diários diretamente no app/site oficial da Shopee.',
-            link: 'https://shopee.com.br/m/cupom-de-desconto',
-            destaque: 'ATUALIZADO'
-          },
-          {
-            loja: 'Amazon',
-            codigo: 'DEALS-BR',
-            titulo: 'Ofertas do Dia e cupons de página na Amazon',
-            descricao: 'Confira ofertas relâmpago e cupons aplicáveis direto na página do produto.',
-            link: 'https://www.amazon.com.br/deals',
-            destaque: 'OFERTAS DO DIA'
-          }
-        ],
-        ofertas: [
-          {
-            id: 'demo-amz-1',
-            titulo: 'Fritadeira Elétrica Air Fryer 4L a 5L — Confira os melhores modelos',
-            loja: 'Amazon',
-            categoria: 'Casa & Cozinha',
-            preco_de: 449.90,
-            preco_por: 269.90,
-            desconto: 40,
-            pagamento: 'Consulte parcelamento sem juros na loja',
-            selo: 'VALE MUITO',
-            nota_verificacao: 'Faixa de referência • confira valor atual',
-            cupom: '',
-            imagem: '',
-            icone: 'airfryer',
-            link: 'https://www.amazon.com.br/s?k=air+fryer+4l',
-            atualizado_em: '2026-12-24T13:30:00-03:00',
-            quente: true,
-            demo: true
-          },
-          {
-            id: 'demo-shp-1',
-            titulo: 'Fone de Ouvido Bluetooth TWS com Cancelamento de Ruído',
-            loja: 'Shopee',
-            categoria: 'Eletrônicos',
-            preco_de: 229.90,
-            preco_por: 119.90,
-            desconto: 48,
-            pagamento: 'À vista ou parcelado no app Shopee',
-            selo: 'SUPER OFERTA',
-            nota_verificacao: 'Faixa de referência • confira cupom de frete',
-            cupom: '',
-            imagem: '',
-            icone: 'headphone',
-            link: 'https://shopee.com.br/search?keyword=fone%20bluetooth',
-            atualizado_em: '2026-12-24T13:20:00-03:00',
-            quente: true,
-            demo: true
-          },
-          {
-            id: 'demo-amz-2',
-            titulo: 'Console PlayStation 5 Slim 1TB — Comparativo de ofertas',
-            loja: 'Amazon',
-            categoria: 'Games & Consoles',
-            preco_de: 4499.00,
-            preco_por: 3499.00,
-            desconto: 22,
-            pagamento: 'Consulte condições de parcelamento',
-            selo: 'VALE A PENA',
-            nota_verificacao: 'Faixa de referência • verifique estoque e vendedor',
-            cupom: '',
-            imagem: '',
-            icone: 'console',
-            link: 'https://www.amazon.com.br/s?k=playstation+5+slim',
-            atualizado_em: '2026-12-24T13:15:00-03:00',
-            quente: true,
-            demo: true
-          },
-          {
-            id: 'demo-amz-3',
-            titulo: 'Smart TV 55" 4K UHD — Modelos mais buscados em destaque',
-            loja: 'Amazon',
-            categoria: 'Eletrônicos',
-            preco_de: 3299.00,
-            preco_por: 2299.00,
-            desconto: 30,
-            pagamento: 'Consulte frete e parcelamento no cartão',
-            selo: 'VALE A PENA',
-            nota_verificacao: 'Faixa de referência • verifique voltagem e garantia',
-            cupom: '',
-            imagem: '',
-            icone: 'tv',
-            link: 'https://www.amazon.com.br/s?k=smart+tv+55+4k',
-            atualizado_em: '2026-12-24T13:10:00-03:00',
-            quente: true,
-            demo: true
-          },
-          {
-            id: 'demo-shp-2',
-            titulo: 'Smartphone 128GB / 256GB — Lojas oficiais e nacionais',
-            loja: 'Shopee',
-            categoria: 'Smartphones',
-            preco_de: 1899.00,
-            preco_por: 1299.00,
-            desconto: 32,
-            pagamento: 'Priorize vendedores oficiais',
-            selo: 'VALE MUITO',
-            nota_verificacao: 'Faixa de referência • confira nota do vendedor',
-            cupom: '',
-            imagem: '',
-            icone: 'phone',
-            link: 'https://shopee.com.br/search?keyword=smartphone%20128gb',
-            atualizado_em: '2026-12-24T12:55:00-03:00',
-            quente: true,
-            demo: true
-          },
-          {
-            id: 'demo-amz-4',
-            titulo: 'Notebook para Estudo e Trabalho — SSD 512GB / 8GB+ RAM',
-            loja: 'Amazon',
-            categoria: 'Notebooks',
-            preco_de: 3499.00,
-            preco_por: 2499.00,
-            desconto: 29,
-            pagamento: 'Consulte parcelamento sem juros',
-            selo: 'BARATO',
-            nota_verificacao: 'Faixa de referência • compare memória e tela',
-            cupom: '',
-            imagem: '',
-            icone: 'laptop',
-            link: 'https://www.amazon.com.br/s?k=notebook+ssd+512gb',
-            atualizado_em: '2026-12-24T12:40:00-03:00',
-            quente: false,
-            demo: true
-          },
-          {
-            id: 'demo-shp-3',
-            titulo: 'Tênis de Corrida e Caminhada Masculino e Feminino',
-            loja: 'Shopee',
-            categoria: 'Moda & Calçados',
-            preco_de: 299.90,
-            preco_por: 149.90,
-            desconto: 50,
-            pagamento: 'Confira cupons de frete grátis',
-            selo: 'SUPER OFERTA',
-            nota_verificacao: 'Faixa de referência • confira tabela de tamanhos',
-            cupom: '',
-            imagem: '',
-            icone: 'shoe',
-            link: 'https://shopee.com.br/search?keyword=tenis%20corrida',
-            atualizado_em: '2026-12-24T12:25:00-03:00',
-            quente: true,
-            demo: true
-          },
-          {
-            id: 'demo-shp-4',
-            titulo: 'Cafeteira Elétrica Programável — Ofertas em destaque',
-            loja: 'Shopee',
-            categoria: 'Casa & Cozinha',
-            preco_de: 219.90,
-            preco_por: 129.90,
-            desconto: 41,
-            pagamento: 'Consulte voltagem 127V / 220V',
-            selo: 'BARATO',
-            nota_verificacao: 'Faixa de referência • confira avaliações reais',
-            cupom: '',
-            imagem: '',
-            icone: 'coffee',
-            link: 'https://shopee.com.br/search?keyword=cafeteira%20eletrica',
-            atualizado_em: '2026-12-24T12:10:00-03:00',
-            quente: false,
-            demo: true
-          }
-        ]
+        cupons: [],
+        ofertas: []
       };
 
       const CATEGORIES = [
@@ -1663,7 +1663,8 @@
         { id: 'Eletrônicos', label: 'Eletrônicos' },
         { id: 'Casa & Cozinha', label: 'Casa & Cozinha' },
         { id: 'Games & Consoles', label: 'Games & Consoles' },
-        { id: 'Moda & Calçados', label: 'Moda & Calçados' }
+        { id: 'Moda & Calçados', label: 'Moda & Calçados' },
+        { id: 'Outros', label: 'Outros' }
       ];
 
       const state = {
@@ -1738,8 +1739,7 @@
 
       function storeClass(loja) {
         const l = String(loja || '').toLowerCase();
-        if (l.includes('amazon')) return 'amazon';
-        if (l.includes('shopee')) return 'shopee';
+        if (l.includes('mercado')) return 'mercado';
         return 'other';
       }
 
@@ -1772,6 +1772,271 @@
         return 'tag';
       }
 
+      // ---------- Histórico de preços e gráficos ----------
+      function toFiniteNumber(value) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function formatDayBR(day) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ''));
+        return m ? `${m[3]}/${m[2]}` : (String(day || '') || '—');
+      }
+
+      function formatDayFullBR(day) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ''));
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : (String(day || '') || '—');
+      }
+
+      function formatBRLShort(value) {
+        const n = Number(value || 0);
+        if (n >= 1000) {
+          const thousands = n / 1000;
+          const digits = n >= 10000 ? 0 : 1;
+          return `R$ ${thousands.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} mil`;
+        }
+        return `R$ ${Math.round(n).toLocaleString('pt-BR')}`;
+      }
+
+      function formatPercent(value) {
+        const n = Math.abs(Number(value || 0));
+        return `${n.toLocaleString('pt-BR', { minimumFractionDigits: n < 10 ? 1 : 0, maximumFractionDigits: 1 })}%`;
+      }
+
+      function getPriceHistory(offer) {
+        const raw = Array.isArray(offer && offer.price_history) ? offer.price_history : [];
+        const byDay = new Map();
+        for (const pt of raw) {
+          let d = '';
+          let p = null;
+          if (Array.isArray(pt)) {
+            d = String(pt[0] || '').trim();
+            p = toFiniteNumber(pt[1]);
+          } else if (pt && typeof pt === 'object') {
+            d = String(pt.d ?? pt.date ?? '').trim();
+            p = toFiniteNumber(pt.p ?? pt.price);
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || p === null || p <= 0) continue;
+          byDay.set(d, p);
+        }
+        return [...byDay.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([d, p]) => ({ d, p }));
+      }
+
+      function getPriceInsight(offer) {
+        const current = toFiniteNumber(offer && offer.preco_por) || 0;
+        const original = Math.max(current, toFiniteNumber(offer && offer.preco_de) || current);
+        const discount = Math.max(0, Math.round(toFiniteNumber(offer && offer.desconto) || 0));
+        const history = getPriceHistory(offer);
+
+        if (!current || !history.length) {
+          return {
+            history: [], points: 0, current, original, discount,
+            min: current, max: current, avg: current,
+            minDate: '', maxDate: '',
+            level: 'neutral', label: 'Sem histórico',
+            short: 'Sem histórico de preços ainda.',
+            detail: 'Ainda não há histórico de preços para este produto. Ele começa a ser formado na primeira coleta.'
+          };
+        }
+
+        // Garante que o último ponto do gráfico seja o preço atual da oferta.
+        const points = history.map(pt => ({ ...pt }));
+        let last = points[points.length - 1];
+        const today = new Date().toISOString().slice(0, 10);
+        if (Math.abs(last.p - current) > 0.005) {
+          if (today > last.d) {
+            points.push({ d: today, p: current });
+            last = points[points.length - 1];
+          } else {
+            last.p = current;
+          }
+        }
+
+        const prices = points.map(pt => pt.p);
+        const min = Math.min(...prices);
+        const max = Math.max(...prices);
+        const avg = prices.reduce((a, b) => a + b, 0) / prices.length;
+        const minPoint = points.find(pt => pt.p === min) || points[0];
+        const maxPoint = points.find(pt => pt.p === max) || points[0];
+        const prevPoint = points.length >= 2 ? points[points.length - 2] : null;
+        const prev = prevPoint ? prevPoint.p : null;
+        const aboveMin = Math.max(0, current - min);
+        const aboveMinPct = min > 0 ? (aboveMin / min) * 100 : 0;
+        const belowPeakPct = max > 0 ? ((max - current) / max) * 100 : 0;
+        const vsPrevPct = prev && prev > 0 ? ((current - prev) / prev) * 100 : 0;
+        const aboveAvgPct = avg > 0 ? ((current - avg) / avg) * 100 : 0;
+        const atLow = aboveMin <= 0.01;
+        const flat = points.length >= 2 && (max - min) <= 0.015;
+        const realDrop = max - current > 0.01 && belowPeakPct >= 3;
+
+        const base = {
+          history: points,
+          points: points.length,
+          current, original, discount,
+          min, max, avg,
+          minDate: formatDayFullBR(minPoint.d),
+          maxDate: formatDayFullBR(maxPoint.d),
+          minDay: minPoint.d,
+          maxDay: maxPoint.d,
+          prev,
+          prevDay: prevPoint ? prevPoint.d : '',
+          aboveMin, aboveMinPct, belowPeakPct, vsPrevPct, aboveAvgPct,
+          atLow, flat
+        };
+
+        if (points.length < 2) {
+          const discTxt = discount > 0
+            ? ` O anúncio mostra ${discount}% de desconto sobre ${formatBRL(original)}, mas ainda não há histórico para confirmar.`
+            : '';
+          return {
+            ...base,
+            level: 'neutral',
+            label: 'Histórico iniciado',
+            short: `1º registro em ${formatDayBR(points[0].d)}: ${formatBRL(current)}. Ainda não dá para confirmar o desconto.`,
+            detail: `Primeiro registro de preço em ${formatDayFullBR(points[0].d)} (${formatBRL(current)}).${discTxt} O gráfico é atualizado a cada nova coleta (1 ponto por dia) e passará a mostrar se o preço subiu ou caiu.`
+          };
+        }
+
+        if (flat) {
+          if (discount >= 10) {
+            const lastDay = points[points.length - 1].d;
+            return {
+              ...base,
+              level: 'warn',
+              label: 'Desconto não confirmado',
+              short: `Preço estável em ${formatBRL(current)} nos ${points.length} registros; o -${discount}% anunciado não teve queda real no período.`,
+              detail: `Nenhuma variação de preço foi registrada em ${points.length} registros (${formatDayFullBR(points[0].d)} a ${formatDayFullBR(lastDay)}): o preço ficou em ${formatBRL(current)}. O desconto de ${discount}% anunciado usa o preço "De" ${formatBRL(original)}, que não foi praticado no período monitorado. Desconfie do desconto.`
+            };
+          }
+          return {
+            ...base,
+            level: 'neutral',
+            label: 'Preço estável',
+            short: `Preço manteve ${formatBRL(current)} nos ${points.length} registros monitorados.`,
+            detail: `O preço ficou estável em ${formatBRL(current)} nos ${points.length} registros do histórico (${formatDayFullBR(points[0].d)} a ${formatDayFullBR(points[points.length - 1].d)}). Não há desconto anunciado nem queda recente.`
+          };
+        }
+
+        if (atLow) {
+          const fell = prev !== null && vsPrevPct < -0.4;
+          const short = fell
+            ? `Menor preço do histórico: ${formatBRL(current)} (queda de ${formatPercent(vsPrevPct)} vs registro anterior).`
+            : `Menor preço do histórico: ${formatBRL(current)} em ${points.length} registros.`;
+          let detail = `O preço atual (${formatBRL(current)}) é o menor já registrado em ${points.length} registros monitorados`;
+          if (fell) {
+            detail += `, com queda de ${formatPercent(vsPrevPct)} em relação ao registro anterior (${formatBRL(prev)} em ${formatDayFullBR(prevPoint.d)})`;
+          }
+          detail += '.';
+          if (discount > 0) {
+            detail += realDrop && belowPeakPct >= discount * 0.5
+              ? ` O desconto de ${discount}% sobre ${formatBRL(original)} é apoiado pela queda real observada no período.`
+              : ` O desconto anunciado é de ${discount}% sobre ${formatBRL(original)}; como o preço não esteve no valor "De" durante o período monitorado, leia o percentual com cautela.`;
+          }
+          return { ...base, level: 'good', label: 'Menor preço do histórico', short, detail };
+        }
+
+        const suspicious = discount >= 10 && (aboveAvgPct > 1 || vsPrevPct > 1);
+        let label = 'Acima do menor preço';
+        let level = 'neutral';
+        if (suspicious) {
+          label = 'Desconto suspeito';
+          level = 'warn';
+        } else if (aboveMinPct > 8) {
+          level = 'warn';
+        } else if (aboveMinPct <= 3) {
+          label = 'Perto do menor preço';
+          level = 'good';
+        }
+
+        const rose = prev !== null && vsPrevPct > 0.5;
+        const short = `${formatBRL(aboveMin)} (${formatPercent(aboveMinPct)}) acima do menor preço (${formatBRL(min)} em ${formatDayBR(minPoint.d)}).` +
+          (rose ? ` Subiu ${formatPercent(vsPrevPct)} vs registro anterior.` : '');
+        let detail = `O preço atual está ${formatBRL(aboveMin)} (${formatPercent(aboveMinPct)}) acima do menor preço registrado (${formatBRL(min)} em ${formatDayFullBR(minPoint.d)}).`;
+        if (rose) {
+          detail += ` Também subiu ${formatPercent(vsPrevPct)} em relação ao registro anterior (${formatBRL(prev)} em ${formatDayFullBR(prevPoint.d)}).`;
+        }
+        if (discount > 0) {
+          detail += ` O anúncio mostra ${discount}% de desconto sobre ${formatBRL(original)}.`;
+          detail += suspicious
+            ? ` Como o preço atual está acima da média histórica (${formatBRL(avg)}) ou subiu recentemente, esse desconto pode estar inflado.`
+            : ` Vale comparar com o menor preço já registrado antes de comprar.`;
+        } else {
+          detail += ` O maior preço registrado foi ${formatBRL(max)} em ${formatDayFullBR(maxPoint.d)}.`;
+        }
+        return { ...base, level, label, short, detail };
+      }
+
+      function renderPriceChart(offer, options = {}) {
+        const insight = options.insight || getPriceInsight(offer);
+        const points = insight.history || [];
+        const width = options.width || 300;
+        const height = options.height || 82;
+        const detailed = Boolean(options.detailed);
+        if (!points.length) {
+          return '<div class="price-chart-empty">Sem histórico de preços ainda</div>';
+        }
+
+        const pad = detailed
+          ? { top: 16, right: 16, bottom: 28, left: 60 }
+          : { top: 10, right: 10, bottom: 8, left: 10 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+        const prices = points.map(pt => pt.p);
+        const min = Math.min(...prices);
+        const max = Math.max(...prices);
+        const span = max - min;
+        const padValue = span > 0.009 ? span * 0.18 : Math.max(0.5, max * 0.06);
+        const low = Math.max(0, min - padValue);
+        const high = max + padValue;
+        const n = points.length;
+        const xFor = (i) => (n === 1 ? pad.left + plotW / 2 : pad.left + (i / (n - 1)) * plotW);
+        const yFor = (v) => pad.top + ((high - v) / (high - low || 1)) * plotH;
+        const coords = points.map((pt, i) => [xFor(i), yFor(pt.p)]);
+        const linePath = coords.map(([cx, cy], i) => `${i === 0 ? 'M' : 'L'}${cx.toFixed(1)} ${cy.toFixed(1)}`).join(' ');
+        const baseY = (pad.top + plotH).toFixed(1);
+        const areaPath = n > 1
+          ? `${linePath} L${coords[n - 1][0].toFixed(1)} ${baseY} L${coords[0][0].toFixed(1)} ${baseY} Z`
+          : '';
+
+        const parts = [];
+        for (let g = 0; g <= 2; g += 1) {
+          const value = g === 0 ? low : g === 1 ? (low + high) / 2 : high;
+          const gy = yFor(value);
+          parts.push(`<line x1="${pad.left}" y1="${gy.toFixed(1)}" x2="${width - pad.right}" y2="${gy.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`);
+          if (detailed) {
+            parts.push(`<text x="${pad.left - 7}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" class="chart-axis-label">${esc(formatBRLShort(value))}</text>`);
+          }
+        }
+        if (detailed) {
+          const labelIdx = n === 1 ? [0] : [...new Set([0, Math.floor((n - 1) / 2), n - 1])];
+          for (const idx of labelIdx) {
+            const anchor = n === 1 ? 'middle' : idx === 0 ? 'start' : idx === n - 1 ? 'end' : 'middle';
+            parts.push(`<text x="${xFor(idx).toFixed(1)}" y="${(height - 8).toFixed(1)}" text-anchor="${anchor}" class="chart-axis-label">${esc(formatDayBR(points[idx].d))}</text>`);
+          }
+        }
+        if (n === 1) {
+          const [cx, cy] = coords[0];
+          parts.push(`<line x1="${pad.left}" y1="${cy.toFixed(1)}" x2="${width - pad.right}" y2="${cy.toFixed(1)}" stroke="rgba(148,163,184,0.28)" stroke-width="1" stroke-dasharray="3 4" />`);
+          parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${detailed ? 5 : 3.8}" fill="#fbbf24" stroke="#0f172a" stroke-width="2" />`);
+        } else {
+          if (areaPath) parts.push(`<path d="${areaPath}" fill="rgba(255, 148, 41, 0.14)" stroke="none" />`);
+          parts.push(`<path d="${linePath}" fill="none" stroke="#ff9429" stroke-width="${detailed ? 2.4 : 2}" stroke-linecap="round" stroke-linejoin="round" />`);
+          if (detailed && n <= 40) {
+            coords.forEach(([cx, cy], i) => {
+              if (i === n - 1) return;
+              parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.1" fill="#ff9429" stroke="#0f172a" stroke-width="1" />`);
+            });
+          }
+          const [lx, ly] = coords[n - 1];
+          parts.push(`<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${detailed ? 5 : 3.8}" fill="#fbbf24" stroke="#0f172a" stroke-width="2" />`);
+        }
+
+        const aria = `Histórico de preços de ${offer.titulo || 'produto'}: ${insight.points} ${insight.points === 1 ? 'registro' : 'registros'}, de ${formatBRL(min)} a ${formatBRL(max)}, preço atual ${formatBRL(insight.current)}.`;
+        return `<svg class="price-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+      }
+
       function showToast(msg) {
         els.toast.textContent = msg;
         els.toast.classList.add('show');
@@ -1799,8 +2064,9 @@
       }
 
       function renderStoreFilters() {
-        const found = new Set(['Shopee', 'Amazon']);
+        const found = new Set();
         (state.data.ofertas || []).forEach(o => { if (o.loja) found.add(o.loja); });
+        if (!found.size) found.add('Mercado Livre');
         els.storeFilters.innerHTML = [...found].map(store => {
           const checked = state.stores.has(store) ? 'checked' : '';
           return `<label class="filter-check"><input type="checkbox" name="storeFilter" value="${esc(store)}" ${checked} /> ${esc(store)}</label>`;
@@ -1816,11 +2082,11 @@
 
       function renderStatus() {
         const meta = state.data.meta || {};
-        const stores = (meta.lojas_ativas && meta.lojas_ativas.length) ? meta.lojas_ativas.join(' & ') : 'Shopee & Amazon';
+        const stores = (meta.lojas_ativas && meta.lojas_ativas.length) ? meta.lojas_ativas.join(' & ') : 'Mercado Livre';
         const isDemo = meta.modo === 'demonstracao';
         els.statusStrip.classList.toggle('demo', isDemo);
         if (isDemo) {
-          els.statusText.innerHTML = '<strong>Modo de ativação:</strong> exibindo seleção inicial com links de busca reais da Shopee e Amazon. Adicione links de afiliado em <code>data/manual_ofertas.json</code> ou configure as APIs nos Secrets.';
+          els.statusText.innerHTML = '<strong>Modo de ativação:</strong> nenhuma oferta do Mercado Livre carregada ainda. Rode <code>node scripts/fetch-ml.mjs</code> para gerar <code>data/ofertas-ml.json</code> e <code>data/ofertas-ml.js</code>.';
           els.statusMeta.textContent = stores;
         } else {
           els.statusText.innerHTML = `<strong>Atualizado em:</strong> ${esc(formatDateBR(meta.atualizado_em))}`;
@@ -1876,11 +2142,12 @@
         els.offersCount.textContent = `${list.length} ${list.length === 1 ? 'oferta' : 'ofertas'}`;
 
         if (!list.length) {
+          const hasAny = (state.data.ofertas || []).length > 0;
           els.offersGrid.innerHTML = `
             <div class="empty-state">
-              <h3>Nenhuma oferta encontrada com esses filtros</h3>
-              <p>Tente limpar os filtros ou buscar por outro produto da Shopee ou Amazon.</p>
-              <button type="button" id="btnEmptyReset">Limpar filtros</button>
+              <h3>${hasAny ? 'Nenhuma oferta encontrada com esses filtros' : 'Nenhuma oferta disponível no momento'}</h3>
+              <p>${hasAny ? 'Tente limpar os filtros ou buscar por outro produto do Mercado Livre.' : 'As ofertas do Mercado Livre ainda não foram carregadas. Volte em instantes.'}</p>
+              ${hasAny ? '<button type="button" id="btnEmptyReset">Limpar filtros</button>' : ''}
             </div>
           `;
           document.getElementById('btnEmptyReset')?.addEventListener('click', resetFilters);
@@ -1892,6 +2159,7 @@
           const sc = storeClass(o.loja);
           const desc = Number(o.desconto || 0);
           const hasOld = Number(o.preco_de || 0) > Number(o.preco_por || 0);
+          const insight = getPriceInsight(o);
           const couponHtml = o.cupom
             ? `<button type="button" class="coupon-chip" data-copy="${esc(o.cupom)}"><span>Cupom: ${esc(o.cupom)}</span><span>Copiar</span></button>`
             : '';
@@ -1919,6 +2187,14 @@
                     <span class="price-now">${formatBRL(o.preco_por)}</span>
                   </div>
                   <div class="price-pay">${esc(o.pagamento || 'Confira condições na loja')}</div>
+                </div>
+                <div class="price-history-card">
+                  <div class="price-history-head">
+                    <span>Histórico de preços</span>
+                    <span class="price-history-pill ${insight.level}">${esc(insight.label)}</span>
+                  </div>
+                  ${renderPriceChart(o, { insight, width: 300, height: 82 })}
+                  <div class="price-history-note ${insight.level}">${esc(insight.short)}</div>
                 </div>
                 <div class="verify-line">✓ ${esc(o.nota_verificacao || 'Oferta monitorada')}</div>
                 ${couponHtml}
@@ -1978,6 +2254,7 @@
         const o = (state.data.ofertas || []).find(item => item.id === id);
         if (!o) return;
         const econ = Math.max(0, Number(o.preco_de || 0) - Number(o.preco_por || 0));
+        const insight = getPriceInsight(o);
         openModal('Detalhes da Oferta', `
           <div class="detail-grid">
             <div class="detail-img-box">${cardMediaHtml(o)}</div>
@@ -1996,6 +2273,21 @@
               ${o.cupom ? `<button type="button" class="coupon-chip" id="modalCopyCoupon"><span>Cupom: ${esc(o.cupom)}</span><span>Copiar</span></button>` : ''}
               <a href="${esc(safeUrl(o.link))}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="cta-btn">IR PARA ${esc(o.loja.toUpperCase())} →</a>
               <p style="font-size:0.74rem;color:#64748b;">Link de afiliado: podemos receber comissão sem custo extra para você. Confira preço e frete finais no site da loja.</p>
+            </div>
+          </div>
+          <div class="price-history-panel">
+            <div class="price-history-head">
+              <strong>Histórico de preços</strong>
+              <span class="price-history-pill ${insight.level}">${esc(insight.label)}</span>
+            </div>
+            <div class="price-history-sub">Preço praticado por dia no Mercado Livre — ${insight.points} ${insight.points === 1 ? 'registro' : 'registros'} no histórico (1 ponto por dia).</div>
+            ${renderPriceChart(o, { insight, width: 540, height: 210, detailed: true })}
+            <p class="price-insight-text ${insight.level}">${esc(insight.detail)}</p>
+            <div class="price-stats">
+              <div><span>Menor preço</span><strong>${formatBRL(insight.min)}</strong><small>${esc(insight.minDate || '—')}</small></div>
+              <div><span>Maior preço</span><strong>${formatBRL(insight.max)}</strong><small>${esc(insight.maxDate || '—')}</small></div>
+              <div><span>Média</span><strong>${formatBRL(insight.avg)}</strong><small>${insight.points} ${insight.points === 1 ? 'registro' : 'registros'}</small></div>
+              <div><span>Desconto anunciado</span><strong>${insight.discount > 0 ? `-${insight.discount}%` : '—'}</strong><small>${insight.discount > 0 ? `sobre ${formatBRL(insight.original)}` : 'sem desconto anunciado'}</small></div>
             </div>
           </div>
         `);
@@ -2029,8 +2321,8 @@
           </div>
         `).join('');
 
-        openModal('Cupons Ativos — Shopee & Amazon', `
-          ${htmlCupons || '<p style="color:#94a3b8;">Nenhum cupom listado no momento.</p>'}
+        openModal('Cupons e promoções — Mercado Livre', `
+          ${htmlCupons || '<p style="color:#94a3b8;">O Mercado Livre não usa códigos de cupom gerenciados por este site. Cupons, promoções e descontos progressivos aparecem diretamente no site ou no app do Mercado Livre, na página do produto ou no fechamento da compra.</p>'}
           ${ofertasComCupom.length ? `<h4 style="margin:14px 0 8px;font-size:0.88rem;color:#fff;">Produtos com cupom agora</h4>${htmlProd}` : ''}
         `);
         els.modalBody.querySelectorAll('[data-copy]').forEach(btn => {
@@ -2071,9 +2363,9 @@
       function openTransparencyModal() {
         openModal('Termos e Transparência de Afiliados', `
           <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:12px;">
-            <p>O <strong>Vale a Pena?</strong> é um buscador e curador independente de ofertas das lojas <strong>Shopee</strong> e <strong>Amazon</strong>.</p>
-            <p><strong>Links de Afiliados:</strong> Participamos dos programas de afiliados da Shopee e da Amazon. Como Associado da Amazon, ganhamos com compras qualificadas. Quando você compra por um link divulgado aqui, podemos receber uma comissão sem qualquer alteração no valor final pago por você.</p>
-            <p><strong>Preços e Estoque:</strong> Não vendemos produtos diretamente nem processamos pagamentos. Valores, prazos, cupons e disponibilidade são definidos exclusivamente por cada loja e podem mudar sem aviso prévio.</p>
+            <p>O <strong>Vale a Pena?</strong> é um buscador e curador independente de ofertas do <strong>Mercado Livre</strong>.</p>
+            <p><strong>Links de Afiliados:</strong> Podemos usar links de afiliado em ofertas do Mercado Livre quando disponíveis. Quando você compra por um link divulgado aqui, podemos receber uma comissão sem qualquer alteração no valor final pago por você.</p>
+            <p><strong>Preços e Estoque:</strong> Não vendemos produtos diretamente nem processamos pagamentos. Valores, prazos, cupons e disponibilidade são definidos exclusivamente pelo Mercado Livre e podem mudar sem aviso prévio. As ofertas são atualizadas periodicamente a partir da API oficial e podem ficar defasadas em relação ao site da loja — confirme sempre o preço final antes de comprar.</p>
             <p><strong>Responsáveis:</strong> CEOS: Leonardo Schneider Tomaz, Leandro Tomaz.</p>
           </div>
         `);
@@ -2084,7 +2376,7 @@
           <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:12px;">
             <p>Este site é estático e não exige cadastro nem coleta dados pessoais sensíveis em servidor próprio.</p>
             <p><strong>Armazenamento Local:</strong> Seus itens favoritos ficam salvos apenas no seu próprio navegador (<code>localStorage</code>) e podem ser apagados limpando os dados do site.</p>
-            <p><strong>Links Externos:</strong> Ao clicar em “Ir para a oferta”, você será direcionado para a Shopee ou Amazon, que possuem políticas de privacidade e cookies próprias.</p>
+            <p><strong>Links Externos:</strong> Ao clicar em “Ir para a oferta”, você será direcionado para o Mercado Livre, que possui política de privacidade e cookies própria.</p>
             <p><strong>Contato:</strong> Pelo perfil oficial <a href="${IG_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--orange-bright);font-weight:700;">@_vale.a.pena_</a> no Instagram.</p>
           </div>
         `);
@@ -2125,18 +2417,127 @@
         }
       }
 
-      async function loadOffers() {
+      // Ofertas do Mercado Livre: lidas apenas do arquivo estático data/ofertas-ml.json
+      // (gerado por scripts/fetch-ml.mjs). O navegador nunca chama a API do Mercado Livre.
+      // Quando o site é aberto via file://, o fetch de arquivos locais é bloqueado; nesse
+      // caso usamos o snapshot data/ofertas-ml.js (window.__VAP_ML_OFFERS__).
+      function extractMlOffers(json) {
+        if (Array.isArray(json)) return json;
+        if (json && typeof json === 'object') {
+          for (const key of ['ofertas', 'offers', 'items', 'results']) {
+            if (Array.isArray(json[key])) return json[key];
+          }
+        }
+        return [];
+      }
+
+      function mlSelo(desconto) {
+        if (desconto >= 40) return 'SUPER OFERTA';
+        if (desconto >= 28) return 'VALE MUITO';
+        if (desconto >= 15) return 'VALE A PENA';
+        return 'BARATO';
+      }
+
+      function inferMlCategory(title) {
+        const t = String(title || '').toLowerCase();
+        if (/smartphone|celular|iphone|galaxy|motorola|moto g|xiaomi|redmi|poco|oppo|realme|honor/.test(t)) return 'Smartphones';
+        if (/notebook|laptop|macbook|chromebook/.test(t)) return 'Notebooks';
+        if (/playstation|\bps5\b|\bps4\b|xbox|nintendo|console|video ?game/.test(t)) return 'Games & Consoles';
+        if (/t[êe]nis|sapato|chinelo|bota|sand[áa]lia|cal[çc]ado|mochila|camis|jaqueta|bermuda|vestido/.test(t)) return 'Moda & Calçados';
+        if (/air ?fryer|fritadeira|cafeteira|liquidificador|panela|micro-?ondas|geladeira|fog[ãa]o|aspirador|cozinha|ventilador|jogo de cama/.test(t)) return 'Casa & Cozinha';
+        if (/\btv\b|televis|fone|headphone|caixa de som|soundbar|monitor|tablet|smartwatch|rel[óo]gio|c[âa]mera|projetor|mouse|teclado|echo|alexa/.test(t)) return 'Eletrônicos';
+        return 'Outros';
+      }
+
+      function normalizeMlOffer(offer, index, updatedAt) {
+        if (!offer || typeof offer !== 'object') return null;
+        const price = Number(offer.price);
+        if (!Number.isFinite(price) || price <= 0) return null;
+
+        const rawOriginal = Number(offer.original_price);
+        const original = Number.isFinite(rawOriginal) && rawOriginal > price ? rawOriginal : price;
+        const informedDiscount = Number(offer.discount_pct);
+        const discount = Number.isFinite(informedDiscount)
+          ? Math.max(0, Math.min(100, Math.round(informedDiscount)))
+          : (original > price ? Math.round((1 - price / original) * 100) : 0);
+        const rawThumb = String(offer.thumbnail || '').trim();
+        const title = String(offer.title || '').trim() || 'Oferta Mercado Livre';
+
+        return {
+          id: String(offer.id || `ml-${index}`),
+          titulo: title,
+          loja: ML_STORE,
+          categoria: inferMlCategory(title),
+          preco_de: original,
+          preco_por: price,
+          desconto: discount,
+          pagamento: 'Confira parcelamento e frete no Mercado Livre',
+          selo: mlSelo(discount),
+          nota_verificacao: 'Oferta monitorada no Mercado Livre',
+          cupom: '',
+          imagem: /^https?:\/\//i.test(rawThumb) ? rawThumb.replace(/^http:\/\//i, 'https://') : '',
+          icone: 'tag',
+          // Botão de compra: usa o link de afiliado quando preenchido; senão, o permalink.
+          link: String(offer.affiliate_url || offer.permalink || '').trim(),
+          atualizado_em: updatedAt || '',
+          quente: discount >= 25,
+          origem: 'mercado-livre',
+          price_history: Array.isArray(offer.price_history) ? offer.price_history : []
+        };
+      }
+
+      function readEmbeddedMlOffers() {
+        const embedded = window.__VAP_ML_OFFERS__;
+        if (!embedded) return { offers: [], updatedAt: '' };
+        const rawOffers = Array.isArray(embedded) ? embedded : extractMlOffers(embedded);
+        let updatedAt = '';
+        if (!Array.isArray(embedded) && embedded && typeof embedded === 'object' && embedded.updatedAt) {
+          const d = new Date(embedded.updatedAt);
+          if (!isNaN(d.getTime())) updatedAt = d.toISOString();
+        }
+        return {
+          offers: rawOffers.map((o, i) => normalizeMlOffer(o, i, updatedAt)).filter(Boolean),
+          updatedAt
+        };
+      }
+
+      async function loadMlOffers() {
+        const embedded = readEmbeddedMlOffers();
+        // Via file:// o navegador bloqueia fetch() de arquivos locais: usa o snapshot JS.
+        if (!/^https?:$/i.test(window.location.protocol)) return embedded;
         try {
-          const resp = await fetch(`data/ofertas.json?t=${Date.now()}`, { cache: 'no-store' });
+          const resp = await fetch(`data/ofertas-ml.json?t=${Date.now()}`, { cache: 'no-store' });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const json = await resp.json();
-          if (json && Array.isArray(json.ofertas)) {
-            state.data = json;
-          }
+          const lastModified = resp.headers.get('last-modified');
+          const parsedDate = lastModified ? new Date(lastModified) : null;
+          const updatedAt = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : '';
+          return {
+            offers: extractMlOffers(json).map((o, i) => normalizeMlOffer(o, i, updatedAt)).filter(Boolean),
+            updatedAt
+          };
         } catch (err) {
-          // Mantém FALLBACK_DATA silenciosamente se aberto localmente via file://
-          state.data = FALLBACK_DATA;
+          // Se o JSON falhar (arquivo ausente, offline etc.), usa o snapshot JS.
+          return embedded;
         }
+      }
+
+      async function loadOffers() {
+        const mlResult = await loadMlOffers();
+        const mlOffers = mlResult.offers || [];
+
+        state.data = {
+          meta: {
+            modo: mlOffers.length ? 'producao' : 'demonstracao',
+            atualizado_em: mlResult.updatedAt || (mlOffers.length ? new Date().toISOString() : ''),
+            lojas_ativas: ['Mercado Livre'],
+            total_ofertas: mlOffers.length
+          },
+          cupons: [],
+          ofertas: mlOffers
+        };
+
+        renderCategories();
         renderStoreFilters();
         renderStatus();
         renderOffers();

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Callback OAuth — Vale a Pena?</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #14213d 0%, #060b14 60%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      width: min(720px, 100%);
+      background: #0f172a;
+      border: 1px solid #1e2c48;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .brand img { width: 38px; height: 38px; object-fit: contain; }
+    .brand strong { font-size: 1.05rem; }
+    .brand span { display: block; font-size: 0.78rem; color: #94a3b8; }
+    h1 { font-size: 1.35rem; margin: 0 0 10px; }
+    p { color: #cbd5e1; line-height: 1.55; margin: 0 0 12px; font-size: 0.95rem; }
+    .status {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .status.ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status.err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .status.wait { background: rgba(251, 191, 36, 0.16); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .url-box {
+      width: 100%;
+      margin: 8px 0 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      resize: vertical;
+      min-height: 92px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #ff7a00, #ff9429);
+      color: #0b1220;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.06); }
+    code {
+      background: #0b1220;
+      border: 1px solid #1e2c48;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.86em;
+      color: #fbbf24;
+      word-break: break-word;
+    }
+    .hint {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      font-size: 0.86rem;
+      color: #bae6fd;
+    }
+    .error-detail { margin: 8px 0 12px; font-size: 0.86rem; color: #fca5a5; }
+    a { color: #ff9429; }
+    .footer { margin-top: 18px; font-size: 0.8rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img src="assets/logo.png" alt="" onerror="this.style.display='none'" />
+      <div>
+        <strong>Vale a Pena?</strong>
+        <span>Callback de autorização — Mercado Livre OAuth 2.0</span>
+      </div>
+    </div>
+
+    <div id="status" class="status wait">VERIFICANDO…</div>
+    <h1 id="title">Retorno da autorização</h1>
+    <div id="content"></div>
+
+    <div class="hint" id="hint" hidden>
+      <strong>Próximo passo no terminal:</strong> rode <code>node scripts/ml-auth.mjs login --manual</code>,
+      abra a URL de autorização exibida, autorize com a conta administradora e cole aqui a URL completa
+      desta página quando o login pedir.
+    </div>
+
+    <div class="footer">
+      Esta página é estática e não troca o código por token — o <code>client_secret</code> nunca passa pelo navegador.
+      <a href="./index.html">Voltar para o site</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code') || '';
+      const state = params.get('state') || '';
+      const error = params.get('error') || '';
+      const errorDescription = params.get('error_description') || params.get('error_reason') || '';
+      const fullUrl = window.location.href;
+
+      const statusEl = document.getElementById('status');
+      const titleEl = document.getElementById('title');
+      const contentEl = document.getElementById('content');
+      const hintEl = document.getElementById('hint');
+
+      function esc(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showUrlBox() {
+        const box = document.createElement('textarea');
+        box.className = 'url-box';
+        box.readOnly = true;
+        box.value = fullUrl;
+        box.setAttribute('aria-label', 'URL completa de redirecionamento');
+        box.addEventListener('focus', () => box.select());
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Copiar URL completa';
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+            button.textContent = 'URL copiada!';
+          } catch (err) {
+            box.focus();
+            box.select();
+            try {
+              document.execCommand('copy');
+              button.textContent = 'URL copiada!';
+            } catch (e) {
+              button.textContent = 'Selecione e copie a URL acima';
+            }
+          }
+          setTimeout(() => { button.textContent = 'Copiar URL completa'; }, 2500);
+        });
+
+        contentEl.appendChild(box);
+        contentEl.appendChild(button);
+      }
+
+      if (error) {
+        statusEl.className = 'status err';
+        statusEl.textContent = 'AUTORIZAÇÃO NÃO CONCLUÍDA';
+        titleEl.textContent = 'O Mercado Livre não autorizou o acesso';
+        contentEl.innerHTML =
+          `<p class="error-detail"><strong>${esc(error)}</strong>${errorDescription ? ` — ${esc(errorDescription)}` : ''}</p>` +
+          '<p>Volte ao terminal e rode o login novamente. Se o erro for <code>access_denied</code>, a autorização foi cancelada na tela do Mercado Livre.</p>';
+        hintEl.hidden = false;
+      } else if (code) {
+        statusEl.className = 'status ok';
+        statusEl.textContent = 'CÓDIGO RECEBIDO';
+        titleEl.textContent = 'Autorização concluída — copie a URL abaixo';
+        contentEl.innerHTML =
+          '<p>Copie a <strong>URL completa</strong> desta página (inclui <code>code</code> e <code>state</code>) e cole no terminal quando o comando pedir.</p>';
+        showUrlBox();
+        hintEl.hidden = false;
+        if (!state) {
+          contentEl.insertAdjacentHTML(
+            'beforeend',
+            '<p class="error-detail">Atenção: a URL não contém o parâmetro <code>state</code>; o login será rejeitado por segurança.</p>'
+          );
+        }
+      } else {
+        statusEl.className = 'status wait';
+        statusEl.textContent = 'PÁGINA DE CALLBACK';
+        titleEl.textContent = 'Nenhum código de autorização nesta URL';
+        contentEl.innerHTML =
+          '<p>Esta é a página de callback do OAuth 2.0 do Mercado Livre usada pelo Vale a Pena?. ' +
+          'Ela só tem conteúdo útil depois que o Mercado Livre redireciona para cá com <code>?code=...&amp;state=...</code>.</p>';
+        hintEl.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

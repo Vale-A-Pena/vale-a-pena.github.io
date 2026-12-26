@@ -1,0 +1,112 @@
+name: Atualizar Ofertas Vale a Pena
+
+# Roda a cada 5 minutos (intervalo mínimo do cron do GitHub Actions).
+# Na prática o GitHub pode atrasar o agendamento em horários de pico (5–15 min).
+# Shopee e Amazon estão temporariamente desativadas até a configuração das APIs/afiliados.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # Permite rodar manualmente pelo botão "Run workflow"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-ofertas
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Atualizar ofertas do Mercado Livre (OAuth, se configurado)
+        env:
+          # Necessários: ML_CLIENT_ID, ML_CLIENT_SECRET, ML_REFRESH_TOKEN e GH_PAT
+          # (veja o README, seção "GitHub Actions + Mercado Livre").
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          ML_REFRESH_TOKEN: ${{ secrets.ML_REFRESH_TOKEN }}
+          ML_TOKEN_FILE: scripts/ml-auth.local.json
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$ML_CLIENT_ID" ] || [ -z "$ML_CLIENT_SECRET" ] || [ -z "$ML_REFRESH_TOKEN" ]; then
+            echo "Secrets do Mercado Livre não configurados (ML_CLIENT_ID, ML_CLIENT_SECRET, ML_REFRESH_TOKEN); etapa ignorada."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Configure o secret GH_PAT (fine-grained PAT com permissão de escrever Secrets) para o workflow conseguir salvar o refresh_token rotacionado do Mercado Livre; etapa ignorada para não consumir o refresh_token sem salvar o novo."
+            exit 0
+          fi
+
+          # O refresh_token é de uso único. Criamos um token "expirado" com o refresh_token
+          # do secret; o fetch-ml renova via /oauth/token e grava o novo refresh_token no arquivo.
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const now = Date.now();
+          fs.mkdirSync('scripts', { recursive: true });
+          fs.writeFileSync('scripts/ml-auth.local.json', JSON.stringify({
+            access_token: '',
+            token_type: 'bearer',
+            expires_in: 0,
+            scope: '',
+            user_id: null,
+            refresh_token: process.env.ML_REFRESH_TOKEN,
+            obtained_at: new Date(now - 86400000).toISOString(),
+            expires_at: new Date(now - 3600000).toISOString(),
+            refresh_obtained_at: new Date(now - 86400000).toISOString(),
+          }, null, 2));
+          NODE
+
+          # Se a coleta falhar, os arquivos de dados anteriores são mantidos e o job continua.
+          node scripts/fetch-ml.mjs || echo "::warning::A coleta do Mercado Livre falhou; data/ofertas-ml.json e data/historico-ml.json anteriores foram mantidos."
+
+      - name: Salvar refresh_token rotacionado do Mercado Livre no GitHub Secrets
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          OLD_REFRESH_TOKEN: ${{ secrets.ML_REFRESH_TOKEN }}
+        run: |
+          if [ ! -f scripts/ml-auth.local.json ] || [ -z "$OLD_REFRESH_TOKEN" ]; then
+            echo "Nada para atualizar."
+            exit 0
+          fi
+          NEW_REFRESH_TOKEN="$(node -e "const fs=require('node:fs');const t=JSON.parse(fs.readFileSync('scripts/ml-auth.local.json','utf8'));process.stdout.write(t.refresh_token||'');")"
+          if [ -z "$NEW_REFRESH_TOKEN" ] || [ "$NEW_REFRESH_TOKEN" = "$OLD_REFRESH_TOKEN" ]; then
+            echo "Refresh token não mudou."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Refresh token rotacionado, mas GH_PAT não está configurado; o secret ML_REFRESH_TOKEN ficou desatualizado."
+            exit 0
+          fi
+          if gh secret set ML_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" --body "$NEW_REFRESH_TOKEN"; then
+            echo "ML_REFRESH_TOKEN atualizado com o novo refresh_token."
+          else
+            echo "::error::Não foi possível atualizar o secret ML_REFRESH_TOKEN (verifique a permissão de Secrets do GH_PAT). Faça login local novamente e cadastre o novo refresh_token antes da próxima execução."
+          fi
+
+      - name: Salvar atualização em data/ (se houver mudança)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ofertas-ml.json data/ofertas-ml.js data/historico-ml.json
+          if git diff --staged --quiet; then
+            echo "Nenhuma alteração em data/."
+          else
+            git commit -m "chore: atualizar ofertas do Mercado Livre"
+            git push
+          fi
+
+      - name: Remover token local do runner
+        if: always()
+        run: rm -f scripts/ml-auth.local.json
